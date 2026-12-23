@@ -18,7 +18,7 @@ field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
 florist:shopB('花屋','とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
-books:shopB('本屋','まちがい直しでもらえる金がふえる'),
+books:shopB('本屋','10問のうち8問以上に正解したときの金がふえる'),
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
 furni:shopB('家具屋','自分の部屋の家具を買える。品物は毎日かわる',{one:1}),
 koumu:{n:'工務店',g:'work',rk:1,c:{wood:20,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をとくと、工事がもっと早く進む'},
