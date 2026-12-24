@@ -12,7 +12,7 @@ const PLAY=(()=>{const K='manabi-town-play',IDLE=3e4;let last=Date.now(),inp=Dat
  const fmt=ms=>{const m=Math.floor(ms/6e4),h=Math.floor(m/60);return h?`${h}時間${m%60}分`:`${m}分`};
  const el=document.createElement('div');el.id='tplay';el.innerHTML='<div><span>プレイ時間</span><span>今日 <b></b></span><span>今週 <b></b></span></div><p>注意　おうちの人に決められた時間を守って取り組みましょう。プレイ時間は記録されています。</p>';$('tday').after(el);const[a,b]=el.querySelectorAll('b');
  function draw(){const x=fmt(sum([key()])),y=fmt(sum(week()));if(a.textContent!==x)a.textContent=x;if(b.textContent!==y)b.textContent=y}
- function step(){const n=Date.now(),dt=n-last;last=n;if(key()!==day){save();day=key()}if(!document.hidden&&n-inp<IDLE&&dt>0)add+=Math.min(dt,3000);if(n-saved>1e4&&add)save();draw()}
+ function step(){const n=Date.now(),dt=n-last;last=n;if(key()!==day){save();day=key()}if(!CLS&&!document.hidden&&n-inp<IDLE&&dt>0)add+=Math.min(dt,3000);if(n-saved>1e4&&add)save();draw()}
  for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>{inp=Date.now()},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else last=Date.now()});addEventListener('pagehide',save);
  setInterval(step,1000);draw();

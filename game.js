@@ -7,7 +7,7 @@ const span=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY
 const icon=(k,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${M[k][1]}</svg>`;
 
 /* ---------- 保存 ---------- */
-const KEY='manabi-town-v2';let S=null,uid=1;
+/* CLS：教室モードなら1（class.js） */let KEY='manabi-town-v2',CLS=0;let S=null,uid=1;
 /* 教師モードの設定。町とは別に残す。g 学年、u 初級・中級・上級の単元、p 暗証番号をくずした文字（子どもが開くのを防ぐ程度のもの） */
 const TKEY='manabi-town-kyoshi',uStr=s=>KEI.readUnits(s).map(x=>x.u.id+':'+x.w).join(',');
 /* c 洞くつ：s 1なら先生の指定（0なら基本：習ったところの漢字の書きと、鉱山で選んだモードの計算を5問ずつ）、k 出す漢字（空なら、習ったところまで）、n 10問のうち漢字の書きの数、u 計算の単元 */
@@ -189,7 +189,7 @@ const phBar=()=>`<div class="phs" role="img" aria-label="いまは${PHN[S.ph]}">
 /* 1回クリアするごとに進む。夜が明けると町の1日がたち、税金・工事・銀行も1日分進む */
 function clearUp(){S.ph=(S.ph+1)%3;if(S.ph)return`クリア！　町が${PHN[S.ph]}になった`;const a=pot();S.clk++;S.coinT-=TDAY;for(const b of sites())b.site.end-=TDAY;bankRun();const t=Math.floor(pot())-Math.floor(a);note(`${tDate()}の朝になった`);return`クリア！　夜が明けて、${tMD()}になった<small>${[`次の月まで、あと${tCal().left}日`,t>0&&`税金が${yen(t)}たまった`,sites().length&&`工事が${span(TDAY)}早まった`].filter(v=>v).join('、')}</small>`}
 /* 前に遊んでからの日数を見て、いたみを REST 日分で止め、GONE 日で借金をなくす。画面を見ている間は last を今にしておく */
-function away(){const gap=Date.now()-S.last;S.last=Date.now();if(gap<REST*DAY)return;const q=Math.floor((gap-REST*DAY)/TDAY);for(const b of S.b){if(Number.isFinite(b.a))b.a+=q;if(Number.isFinite(b.bt))b.bt+=q}if(S.b.some(ages))note('るすの間、建物のいたみは1週間で止まっていた');
+function away(){const gap=Date.now()-S.last;S.last=Date.now();/* 教室モードは、閉じていた間の時間を止めておく */if(CLS){if(gap>MIN){S.t0+=gap;S.coinT+=gap;for(const b of sites())b.site.end+=gap}return}if(gap<REST*DAY)return;const q=Math.floor((gap-REST*DAY)/TDAY);for(const b of S.b){if(Number.isFinite(b.a))b.a+=q;if(Number.isFinite(b.bt))b.bt+=q}if(S.b.some(ages))note('るすの間、建物のいたみは1週間で止まっていた');
  if(gap>=GONE*DAY&&S.bk.ln>0){const k=S.bk;k.ln=k.lp=k.od=0;bkLog(k.n,'1か月遊んでいなかったので、借金がなくなった');note('長い間るすにしていたので、銀行の借金がなくなった')}save()}
 function newDay(){const old=S.day;S.payH[old.d]=Math.max(0,+old.pay||0);S.payH=Object.fromEntries(Object.keys(S.payH).sort().slice(-7).map(k=>[k,S.payH[k]]));S.hist[old.d]=old.ms;const ks=Object.keys(S.hist).sort().slice(-14);S.hist=Object.fromEntries(ks.map(k=>[k,S.hist[k]]));S.day={d:dkey(),ok:0,ms:0,bo:0};for(const k of['tailor','furni'])delete S.shop[k+'D'];bankRun();paper();save()}
 const weekMs=()=>{const d=new Date(),w=(d.getDay()+6)%7;return S.day.ms+sum([...Array(w)],(_,i)=>0)+sum([...Array(w).keys()],i=>S.hist[dkey(Date.now()-(i+1)*DAY)]||0)};
@@ -293,8 +293,8 @@ async function startQuiz(p){const wr=p==='quarry'||p==='cave'&&cave().n>0,mx=few
  const n=p==='first'?5:10,lv=p==='first'?0:p==='cave'?cave().lv:S.q.lv;if(wr){const ck=p==='cave'?cave().k:'',ok=x=>x[1]>0&&(ck?ck.includes(x[0]):x[1]<=S.q.unit),pool=MONDAI[5].map((x,i)=>i).filter(i=>ok(MONDAI[5][i])),q=n-l.length,w=p==='cave'?Math.min(q,Math.max(0,cave().n-l.filter(z=>z.t==='w').length)):q;l.push(...pickQ(w,pool.map(i=>wq(i)),mx?MONDAI[4].map((x,i)=>wq(i,4)):[],l));while(l.length<n)l.push(mq(lv,l))}else if(p==='forest'){const pool=KANJI5.map((x,i)=>i).filter(i=>KANJI5[i][0]<=S.q.unit);l.push(...pickQ(n-l.length,pool.map(i=>kq(i)),mx?KANJI4.map((x,i)=>kq(i,4)):[],l))}else if(!lib)while(l.length<n)l.push(mq(lv,l));
  closePan();Z={p,l:lib?l:shuf(l),i:0,got:{},s:'',try:0,ch:0,done:0,deck:[],cor:0,blm:[],yen:0,ok1:0,n0:l.length,t:Date.now(),first:p==='first'};logQ(p);openFull('quiz');ask()}
 /* アナリティクスに送る内容。名前や町の名前は入れない */
-const logK=()=>`町ランク「${RANK[S.rank].n}」`,logQ=p=>{if(typeof ALOG==='undefined')return;const u=`5年 単元${S.q.unit}まで`,lv='計算 '+KEI.LN[p==='cave'?cave().lv:S.q.lv];ALOG.log('manabi-town',{first:'はじめの素材集め',lib:'図書館（見直し）',forest:'ことばの森（読み）',quarry:'石切り場（書き）',mine:'鉱山（計算）',cave:'ふしぎな洞くつ'}[p]||p,p==='first'||p==='lib'?logK():[p==='mine'?lv:p==='cave'?(CF.c.s?'先生の指定':u)+'・'+lv:u,logK()].join('・'))};
-const logOpen=()=>{if(typeof ALOG==='undefined')return;try{if(localStorage.getItem('manabi-town-op')===dkey())return;localStorage.setItem('manabi-town-op',dkey())}catch(e){return}ALOG.log('manabi-town','町を開く（1日1回）',`${logK()}・${tCal().y}年目・住人${pop()}人`)};
+const logK=()=>`町ランク「${RANK[S.rank].n}」`,logQ=p=>{if(CLS||typeof ALOG==='undefined')return;const u=`5年 単元${S.q.unit}まで`,lv='計算 '+KEI.LN[p==='cave'?cave().lv:S.q.lv];ALOG.log('manabi-town',{first:'はじめの素材集め',lib:'図書館（見直し）',forest:'ことばの森（読み）',quarry:'石切り場（書き）',mine:'鉱山（計算）',cave:'ふしぎな洞くつ'}[p]||p,p==='first'||p==='lib'?logK():[p==='mine'?lv:p==='cave'?(CF.c.s?'先生の指定':u)+'・'+lv:u,logK()].join('・'))};
+const logOpen=()=>{if(typeof ALOG==='undefined'||/[?&]class=1\b/.test(location.search))return;try{if(localStorage.getItem('manabi-town-op')===dkey())return;localStorage.setItem('manabi-town-op',dkey())}catch(e){return}ALOG.log('manabi-town','町を開く（1日1回）',`${logK()}・${tCal().y}年目・住人${pop()}人`)};
 function openFull(c){$('toast').hidden=true;$('conf').innerHTML='';$('full').className=c;$('full').hidden=false;$('full').scrollTop=0}const closeFull=()=>{$('full').hidden=true;$('full').innerHTML='';for(const b of sites())if(b.site.end<=Date.now())finish(b);after();crowd()};
 const count=()=>{if(Z){const n=Date.now();S.day.ms+=Math.min(30000,n-Z.t);Z.t=n}};
 /* もらえる数：[入力で1回め, 入力で2回め, 4択（書きは手本）] */
