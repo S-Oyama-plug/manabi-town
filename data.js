@@ -73,7 +73,8 @@ const SEA_LIFE=[
 /* レアリティ1〜5の値段と、棚に出る割合 */
 /* お金。現実の1日が町の1か月。住人1人の月収2万円をもとに、全部の値段を決める
  * PAY 月収　EARN 1人が1か月に売り上げるお金　TAXR 店などのもうけから町に入る税金　PRICE 服、FPRICE 家具、SPRICE 花の種（めずらしさの順） */
-const PAY=20000,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
+/* QPAY 問題1問の給料（40問で PAY と同じ2万円）　QPAY2 その日の給料が PAY になったあとの、1問の給料 */
+const PAY=20000,QPAY=500,QPAY2=100,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
 const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[8,10,12],RARE_MAX=[3,4,5];
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
 const SLOT=[['top','トップス'],['bottom','ボトムス'],['outer','アウター'],['shoe','靴'],['hat','帽子'],['acc','アクセサリ'],['bag','バッグ'],['hair','髪型'],['hold','持ち物']];
