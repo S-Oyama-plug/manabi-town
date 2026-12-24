@@ -50,7 +50,7 @@ B.florist.one=1;B.kazari.one=1;Object.assign(B,{azumaya:{n:'あずまや',g:'dec
 const DSUB=[['road','道'],['green','緑と花'],['obj','置き物'],['ser','シリーズ'],['kz','飾り屋の飾り'],['flw','花の種']],FSTOCK=[6,8,10],FRARE=[2,3,4];
 for(const k in B)B[k].k=k,B[k].s=B[k].s||1;
 /* 素材をつくる施設：つくる物。MCAP はランクごとの、ためられる数。SELL は素材1個の売り値（買い取り所のランク1・2・3） */
-const MFAC={kikori:['wood','leaf'],renga:['stone','brick'],koba:['iron','glass']},MCAP=[20,40,60],/* 仕込み：1時間に1個分ずつ、働く人がいる施設で進む（遊んでいない間も）。これだけでは素材にならず、問題をといたときに、つくる数が2倍になって減っていく。PREP はためられる数 */PREP=[10,20,30],mkPrep=ms=>{for(const b of S.b)if(MFAC[b.k]&&b.r>0&&b.s>0){const m=b.mk=b.mk||[0,0,0,0];m[3]=Math.min(PREP[b.r-1],(m[3]||0)+Math.max(0,ms)/HOUR)}},mkN=b=>MFAC[b.k]&&b.r>0&&b.mk?b.mk[0]+b.mk[1]:0,
+const MFAC={kikori:['wood','leaf'],renga:['stone','brick'],koba:['iron','glass']},MCAP=[20,40,60],/* 空の施設が、いっぱいになるまでの、問題をとく時間。どのランクも同じ */MFULL=7*MIN,mkT=r=>MFULL/MCAP[r-1],/* 仕込み：1時間に1個分ずつ、働く人がいる施設で進む（遊んでいない間も）。これだけでは素材にならず、問題をといたときに、つくる数が2倍になって減っていく。PREP はためられる数 */PREP=[10,20,30],mkPrep=ms=>{for(const b of S.b)if(MFAC[b.k]&&b.r>0&&b.s>0){const m=b.mk=b.mk||[0,0,0,0];m[3]=Math.min(PREP[b.r-1],(m[3]||0)+Math.max(0,ms)/HOUR)}},mkN=b=>MFAC[b.k]&&b.r>0&&b.mk?b.mk[0]+b.mk[1]:0,
 SELL={wood:[10,12,15],leaf:[10,12,15],stone:[10,12,15],brick:[10,12,15],iron:[15,18,22],glass:[15,18,22],gold:[100,120,150]};
 const JOB={field:'農家',school:'学校',koumu:'工務店'};
 
