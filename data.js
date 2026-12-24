@@ -16,7 +16,7 @@ const B={
 house:{n:'木の家',n2:'二階建て',g:'home',rk:0,c:{wood:6,stone:4},t:30*MIN,live:[3,6],up:[[0,{wood:12,stone:8,brick:10},2*HOUR,1]],e:'住人が3人くらす'},
 field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
-florist:shopB('花屋','とくべつな飾りをつくれるようになる'),
+florist:shopB('花屋','花の種を買える。品物は毎日かわる'),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
 books:shopB('本屋','10問のうち8問以上に正解したときの金がふえる'),
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
@@ -40,7 +40,9 @@ a('sakura','さくらの木','green',0,{leaf:3,wood:1});a('momiji','もみじの
 a('post','赤いポスト','obj',0,{iron:3});a('well','井戸','obj',0,{stone:5,wood:3});a('swing','ブランコ','obj',0,{iron:4,wood:2});a('suna','砂場','obj',0,{wood:3,stone:3});a('kanban','案内板','obj',0,{wood:4});a('picnic','ピクニックテーブル','obj',0,{wood:5});a('yatai','くだものの屋台','obj',1,{wood:6,leaf:3});a('jihan','自動はんばい機','obj',1,{iron:6,glass:3});a('fusha','風車','obj',1,{wood:12,stone:10},{fl:1});
 for(const[k,n,c]of[['mori','切り株ときのこ',{wood:5,leaf:4}],['umi','大きないかり',{iron:8,stone:3}],['okashi','キャンディの木',{leaf:5,glass:3}],['wafu','石どうろう',{stone:10}],['hoshi','ロケットの像',{iron:8,glass:3}],['street','スケートの台',{iron:6,stone:5}],['classic','石の花つぼ',{stone:8,leaf:3}],['neko','ねこの像',{wood:6,stone:3}],['dino','きょうりゅうの像',{stone:6,leaf:4}],['yuki','雪だるま',{stone:4,glass:4}],['yume','にじのアーチ',{glass:8}],['mahou','魔法のなべ',{iron:8,leaf:3}],['oshiro','よろいの像',{iron:10}],['idol','小さなステージ',{iron:6,glass:5}],['modern','四角い像',{stone:6,brick:4}],['nordic','木の馬の像',{wood:9}],['chic','金の街灯',{iron:7,glass:4}]])a('sd_'+k,n,'ser',1,c,{sr:k});
 B.path.road=1;for(const[u,l]of[['road','path'],['green','tree flower'],['obj','bench pond lamp fence flag fountain clock statue clockG']])for(const k of l.split(' '))B[k].u=u}
-const DSUB=[['road','道'],['green','緑と花'],['obj','置き物'],['ser','シリーズ']];
+/* 飾り屋を建てるとつくれる飾り（fl は飾り屋のランク）と、花屋の種から育てる花 */
+B.florist.one=1;B.kazari.one=1;Object.assign(B,{azumaya:{n:'あずまや',g:'deco',rk:1,fl:2,c:{wood:12,brick:6,stone:6}},merry:{n:'メリーゴーランド',g:'deco',rk:1,fl:3,c:{iron:15,glass:10,wood:10}},kikyu:{n:'気球',g:'deco',rk:1,fl:3,c:{iron:8,glass:8,leaf:12}},flw:{n:'花',g:'deco',u:'flw',rk:0,c:{}}});for(const k in B)if(B[k].fl)B[k].u='kz';
+const DSUB=[['road','道'],['green','緑と花'],['obj','置き物'],['ser','シリーズ'],['kz','飾り屋の飾り'],['flw','花の種']],FSTOCK=[6,8,10],FRARE=[2,3,4];
 for(const k in B)B[k].k=k,B[k].s=B[k].s||1;
 const JOB={field:'農家',school:'学校',koumu:'工務店'};
 
@@ -101,9 +103,9 @@ const FURN=[
 ...S_FURN,...M_FURN].map(([id,z,r,n,w=1,d=1,s='',t=''])=>({id,z,r,n,w,d,s,t}));
 const FID=Object.fromEntries(FURN.map(f=>[f.id,f]));
 /* 1つの店で買える数。レアリティ:[数, d 1日 / w 1週間（月曜から）]。tk は名前変更チケット */
-const LIMIT={1:[3,'d'],2:[2,'d'],3:[1,'d'],4:[1,'w'],5:[1,'w'],tk:[1,'d']};
+const LIMIT={1:[3,'d'],2:[2,'d'],3:[1,'d'],4:[1,'w'],5:[1,'w'],tk:[1,'d'],mt:[1,'w']};
 /* 町の名前を変えるチケット。家具屋にいつでもならぶ */
-const TICKET={id:'tk',z:'tk',n:'名前変更チケット',p:100};
+const TICKET={id:'tk',z:'tk',n:'名前変更チケット',p:100},FACET={id:'mt',z:'tk',n:'見た目変更チケット',p:500};
 /* 町長の家のランクごとの部屋の広さ。ランク3で2階ができる */
 const ROOM_SIZE=[6,6,8,8];
 const W3=['#d99a5b','#c98848','#a86c34'],pilla=(x,y,z)=>pg('#fff',P(x,y,z),P(x+.6,y,z),P(x+.6,y+.3,z),P(x,y+.3,z));
@@ -149,7 +151,7 @@ rocket:()=>el(.5,.5,0,18,8,'#0002')+bb(.5,.5,2,(a,b)=>`<g transform="translate($
 castle:()=>box(.1,.1,0,1.8,1.8,5,['#8fcf5f','#7ab84d','#5f963a'])+[[.25,.25],[1.35,.25]].map(([x,y])=>box(x,y,5,.4,.4,42,['#fff','#eef0f4','#c5cad6'])+roof(x-.05,y-.05,47,.5,21,'#7d5bb0','#5b3f8c')).join('')+[[.65,.4,.7,1.1],[.4,.65,.25,.7],[1.35,.65,.25,.7]].map(([x,y,w,d])=>box(x,y,5,w,d,24,['#fff','#eef0f4','#c5cad6'])).join('')+box(.75,.7,29,.5,.5,26,['#fff','#f7f8fb','#c5cad6'])+roof(.7,.65,55,.6,25,'#e8628e','#b93c68')+fl(1.501,.85,1.15,5,15,'#8a5a34')+[.25,1.35].map(x=>box(x,1.35,5,.4,.4,32,['#fff','#eef0f4','#c5cad6'])+roof(x-.05,1.3,37,.5,19,'#7d5bb0','#5b3f8c')).join('')};
 /* 画面の上で重なるか */
 const hit=(a,b)=>[[0,2,1],[0,4,32],[2,4,32]].every(([i,j,k])=>a[i]-a[j+1]/k<b[i+1]-b[j]/k-1e-6&&b[i]-b[j+1]/k<a[i+1]-a[j]/k-1e-6);
-{const u={box,fl,fb,bb,pg,P,X,ln,el,o:()=>O};Object.assign(FD0,S_FD(u),M_FD(u),M_RUG(u),M_FD2(u),M_FD3(u),M_FD4(u))}
+{const u={box,fl,fb,bb,pg,P,X,ln,el,o:()=>O};Object.assign(FD0,S_FD(u),M_FD(u),M_RUG(u),M_FD2(u),M_FD3(u),M_FD4(u),M_FD5(u))}
 /* a が b より奥（または下）なら1、手前なら2 */
 const sep=(a,b)=>{let r=0;for(let i=0;i<6;i+=2){if(a[i+1]<=b[i]+1e-6&&a[i]<b[i+1]-1e-6)r|=1;if(b[i+1]<=a[i]+1e-6&&b[i]<a[i+1]-1e-6)r|=2}return r};
 const sort=s=>{const l=s.split('\x01').slice(1).map(t=>{const[k,v]=t.split('\x02');return{b:k.split(',').map(Number),v}}),n=l.length,bf=l.map(()=>[]);
@@ -157,9 +159,9 @@ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(!hit(l[i].b,l[j].b))continue;const
 const done=Array(n).fill(false);let out='';for(let c=0;c<n;c++){let k=l.findIndex((_,i)=>!done[i]&&bf[i].every(j=>done[j]));if(k<0)k=done.indexOf(false);done[k]=true;out+=l[k].v}return out};
 const memo={};return Object.fromEntries(Object.keys(FD0).map(id=>[id,(o=0)=>memo[id+o]??=(O=o,W=FID[id].w,D=FID[id].d,sort(FD0[id]()))]))}})();
 /* 向きを変えたときの幅と奥行き。SAME はどの向きも同じ形 */
-const turned=(f,o)=>o%2?{...f,w:f.d,d:f.w}:f,SAME=['rug1','nkuma','nkino','nrlamp','nwave','nhumi','cball','ctrash','ctramp','chibachi','rami','cush','low','light','plant','kotatsu','mtable','mdrop','mproj','mstool','tstool','tbeads','rcheck','rflow','rlemon','rsuika','rmoko','rbig','rging','rpersia',...['mori','umi','okashi','hoshi','street','classic','neko','dino','yuki','yume','mahou','oshiro','idol','nordic','chic'].map(s=>s+'_light'),'umi_rug','wafu_rug','classic_rug'];
+const turned=(f,o)=>o%2?{...f,w:f.d,d:f.w}:f,SAME=[...VASE,'rug1','nkuma','nkino','nrlamp','nwave','nhumi','cball','ctrash','ctramp','chibachi','rami','cush','low','light','plant','kotatsu','mtable','mdrop','mproj','mstool','tstool','tbeads','rcheck','rflow','rlemon','rsuika','rmoko','rbig','rging','rpersia',...['mori','umi','okashi','hoshi','street','classic','neko','dino','yuki','yume','mahou','oshiro','idol','nordic','chic'].map(s=>s+'_light'),'umi_rug','wafu_rug','classic_rug'];
 /* 部屋の一覧で使う、床に置く家具の種類 */
-const KINDS=[['bed','ベッド'],['desk','つくえ・台'],['chair','いす・ソファ'],['shelf','たな・箱'],['light','明かり'],['green','植物'],['fun','遊び・音楽'],['etc','そのほか']],KIND_OF={bed:'bed bunk mloft',desk:'nwave nthree ncafe cping ckit desk low kotatsu mtable mdress mpc tdine tgaku tmishin',chair:'nrsofa nbar nclear ntulip czaisu cbench cball chair cush sofa throne msofa mgame mstool mflow trock thamm tbeads tleath tstool',shelf:'nnui nwagon nhang cbox ctansu ckai ccup shelf chest mcase track',light:'nkuma nkino nrlamp ncandle light mdrop mproj',green:'neuca ngrass cpaki cbon ctul plant mmons tsabo tsun',fun:'narcade nscreen cmoku ctri ctsumi cguit ceasel ctramp cslide tv bearF piano scopeF globe bones rocket castle mtent trecord ttrain tdrum'};
+const KINDS=[['bed','ベッド'],['desk','つくえ・台'],['chair','いす・ソファ'],['shelf','たな・箱'],['light','明かり'],['green','植物'],['fun','遊び・音楽'],['etc','そのほか']],KIND_OF={bed:'bed bunk mloft',desk:'nwave nthree ncafe cping ckit desk low kotatsu mtable mdress mpc tdine tgaku tmishin',chair:'nrsofa nbar nclear ntulip czaisu cbench cball chair cush sofa throne msofa mgame mstool mflow trock thamm tbeads tleath tstool',shelf:'nnui nwagon nhang cbox ctansu ckai ccup shelf chest mcase track',light:'nkuma nkino nrlamp ncandle light mdrop mproj',green:'neuca ngrass cpaki cbon ctul plant mmons tsabo tsun '+VASE.join(' '),fun:'narcade nscreen cmoku ctri ctsumi cguit ceasel ctramp cslide tv bearF piano scopeF globe bones rocket castle mtent trecord ttrain tdrum'};
 const kindOf=f=>f.z!=='on'?f.z:f.s?f.id.split('_')[1]:(KINDS.find(([k])=>(KIND_OF[k]||'').split(' ').includes(f.id))||['etc'])[0];
 const TAG={n:'流行',t:'定番'};
 /* 壁かけ：f(z座標つきで四角をはる関数) */
