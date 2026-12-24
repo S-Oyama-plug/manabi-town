@@ -35,7 +35,7 @@ function leaveClass(){if(!CLS)return;saveNow();clearTimeout(saveT);CLS=0;KEY=KEY
 function classGo(n){n=Math.floor(n);if(!CLS||!(n>0))return;n=Math.min(1800,n);CU.push(JSON.stringify(S));CU=CU.slice(-10);
  const tot=()=>S.bk.sv+sum(KABU,k=>valF(k[0],bkNow())),a={b:tot(),c:S.coin,o:fixL().length,d:S.b.filter(dead).length,s:sites().length};let tax=0;
  for(let i=0;i<n;i++){const m=tCal().m;S.clk++;S.coinT-=TDAY;for(const b of sites())b.site.end-=TDAY;for(const e of S.ex)e.end-=TDAY;for(const b of sites())if(b.site.end<=Date.now())classDone(b);
-  if(tCal().m!==m){const v=Math.trunc(income());tax+=v;S.coin=Math.max(0,S.coin+v);S.coinT=Date.now()}bankRun()}
+  if(tCal().m!==m){const v=Math.trunc(income());tax+=v;S.coin=Math.max(0,S.coin+v)}bankRun()}S.tm=Math.floor(tDays()/MLEN);S.tx=0;
  S.a5=0;const o=fixL().length,d=S.b.filter(dead).length,df=v=>(v<0?'－':'＋')+yen(Math.abs(Math.round(v)));
  CM=[`${n}日進めた`,tax&&`税金 ${df(tax)}`,`銀行 ${df(tot()-a.b)}`,sites().length<a.s&&`工事が${a.s-sites().length}つ完成`,o>a.o&&`いたんだ建物 ${a.o}→${o}`,d>a.d&&`寿命の家 ${a.d}→${d}`].filter(x=>x).join('、');
  IMG.clear();ground=null;after();if(!$('full').hidden&&$('full').className==='bank')drawBank();if(pan.k)drawPan();drawCls();saveNow()}

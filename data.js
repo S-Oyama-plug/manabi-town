@@ -87,13 +87,17 @@ const SEA_LIFE=[
 /* QPAY 問題1問の給料。何問といても同じ */
 /* 町の時間。CLEAR 1回で正解する割合。これをこえるとクリアで、朝→昼→夜→次の朝と進む。TDAY 町の1日の長さ（1か月は MLEN 日、現実の3日） */
 const MLEN=15,CLEAR=.7,TDAY=3*DAY/MLEN,PHN=['朝','昼','夜'];
+/* 正解した問題をといた時間で、町の時間が進む。SOLVEM で町の1か月、SDAY で町の1日（その3分の1ごとに、朝→昼→夜）。CLEARH は、クリアで早まる工事の時間 */
+const SOLVEM=30*MIN,SDAY=SOLVEM/MLEN,CLEARH=90*MIN;
 /* 建物のいたみ。AGE 1か月にいたむ割合（％）　WORTH 新しいときの値打ち（×ランク）。修理代は、いたんだ分。取り壊しは値打ちの半分
  * OLD 残りがこの％以下になると、いたみ1・いたみ2。OLDS そのときの売り上げの割合 */
 /* LIFE 家の寿命（町の年数）。家はこの年数をかけていたみ、寿命がきたら取りこわす */
-const LIFE=30,DECAY=5,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k].g==='big'?60000:20000))*Math.max(1,b.r),OLD=[50,20],OLDS=[1,.8,.5];
+const LIFE=30,DECAY=3,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k].g==='big'?60000:20000))*Math.max(1,b.r),OLD=[50,20],OLDS=[1,.8,.5];
 /* 遊んでいない日が続いたとき：REST 日で建物のいたみが止まり、GONE 日で借金がなくなる（現実の日数） */
 const REST=7,GONE=30;
-const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
+const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.03,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
+/* お金のつり合い：問題30分で町の1か月になり、1か月の回数がふえた分、税金の割合（TAXR 5％→3％）、いたみ（DECAY 5％→3％）、借りられる額を下げてある。SELLN は、買い取り所で1日に売れる数（ランク1・2・3） */
+const SELLN=[30,60,90],TAXP=Math.round(TAXR*100);
 const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[10,12,14],RARE_MAX=[3,4,5],WEEKN=1;
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
 const SLOT=[['top','トップス'],['bottom','ボトムス'],['outer','アウター'],['shoe','靴'],['hat','帽子'],['acc','アクセサリ'],['bag','バッグ'],['hair','髪型'],['hold','持ち物']];
