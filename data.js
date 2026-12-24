@@ -78,7 +78,8 @@ const SEA_LIFE=[
 const CLEAR=.7,TDAY=3*DAY/30,PHN=['朝','昼','夜'];
 /* 建物のいたみ。AGE 1か月にいたむ割合（％）　WORTH 新しいときの値打ち（×ランク）。修理代は、いたんだ分。取り壊しは値打ちの半分
  * OLD 残りがこの％以下になると、いたみ1・いたみ2。OLDS そのときの売り上げの割合 */
-const DECAY=5,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k].g==='big'?60000:20000))*Math.max(1,b.r),OLD=[50,20],OLDS=[1,.8,.5];
+/* LIFE 家の寿命（町の年数）。家はこの年数をかけていたみ、寿命がきたら取りこわす */
+const LIFE=30,DECAY=5,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k].g==='big'?60000:20000))*Math.max(1,b.r),OLD=[50,20],OLDS=[1,.8,.5];
 /* 遊んでいない日が続いたとき：REST 日で建物のいたみが止まり、GONE 日で借金がなくなる（現実の日数） */
 const REST=7,GONE=30;
 const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
