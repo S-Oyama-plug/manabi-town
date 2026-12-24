@@ -168,7 +168,8 @@ let doPut=function(){const{k,b,x,y}=put,d=B[k];if(!canPut(k,x,y,b))return;const 
 let finish=function(b){const up=b.r>0,was=pop();b.r=b.site.to;b.site=null;b.m=0;b.a=tDays();if(b.k==='house')b.bt=b.a;bSprite(b);const add=pop()-was;autoStaff();const t=up?`${b.k==='house'?'木の家が二階建てになった':b.k==='mayor'?b.r>2?'町長の家に2階ができた':'町長の家が大きくなって、部屋が広くなった':`${bname(b)}がランク${b.r}になった`}`:`${bname(b)}が完成した`;note(t+(add>0?`。住人が${add}人ふえた`:''));seDone();toast(t+'！'+(add>0?` 住人が${add}人ふえたよ`:''));confetti();quests();crowd()}
 function startUp(b){const u=B[b.k].up[b.r-1];if(!u||!canUp(b).ok)return;pay(u[1]);b.site={to:b.r+1,ms:u[2],end:Date.now()+u[2]};toast('工事が始まった！');after()}
 function canUp(b){const u=(B[b.k].up||[])[b.r-1];if(!u||b.site)return{ok:false};const lv=b.k==='house'?S.rank>=1:b.r+1<=RANK[S.rank].lv,st=b.s>=u[0],m=has(u[1]),si=sites().length<RANK[S.rank].sites;return{u,lv,st,m,si,ok:lv&&st&&m&&si}}
-function quickAll(n){for(const b of sites())b.site.end-=n*MIN}
+/* いま早める工事。建物を選んで「工事を進める」から問題をといているときは、その建物だけ。ほかの問題では、工事中の建物全部 */
+const fastL=()=>Z&&Z.p==='site'&&WK?WK.site?[WK]:[]:sites();function quickAll(n){for(const b of fastL())b.site.end-=n*MIN}
 /* 調査隊。S.ex に、k（aqua・mus）、p 行き先、ids 持ち帰る物（出発のときに、全部の種類からランダムに決める。もう持っている物や、同じ物が2つのこともある）、ms かかる時間、end 帰る時刻、ok 帰ってきた印。帰った隊の数を返す */
 const exOut=()=>S.ex.filter(e=>!e.ok);function exRun(){const l=exOut().filter(e=>e.end<=Date.now());for(const e of l){e.ok=1;note(`${COL[e.k].n}の調査隊が帰ってきた`)}if(l.length)save();return l.length}
 function tick(){if(!S)return;if(!document.hidden)away();let ch=0;for(const b of sites())if(b.site.end<=Date.now()&&!full()){finish(b);ch=1}if(!full()&&exRun())toast('調査隊が帰ってきた！「コレクション」を見よう');if(S.day.d!==dkey())newDay();bankRun();if(ch)after();else if(!full()){hud();if(sites().length)dirty=true;if(pan.k==='info')drawInfo(1)}}
@@ -193,7 +194,7 @@ const tDays=()=>Math.floor((Date.now()-S.t0)/TDAY)+S.clk,/* 1か月は MLEN 日�
 tCal=(n=tDays())=>{const m=Math.floor(n/MLEN);return{y:Math.floor(m/12)+1,m:m%12+1,d:n-m*MLEN+1,left:MLEN-(n-m*MLEN)}},tMD=n=>{const c=tCal(n);return`${c.m}月${c.d}日`},tDate=n=>`${tCal(n).y}年目 ${tMD(n)}`;
 const phBar=()=>`<div class="phs" role="img" aria-label="いまは${PHN[S.ph]}">${PHN.map((t,i)=>`<i class="${S.ph===i?'on':''}">${phI(i,30)}${t}</i>`).join('<u>→</u>')}</div>`;
 /* 1回クリアするごとに進む。夜が明けると町の1日がたち、税金・工事・銀行も1日分進む */
-function clearUp(){S.ph=(S.ph+1)%3;if(S.ph)return`クリア！　町が${PHN[S.ph]}になった`;const a=pot();S.clk++;S.coinT-=TDAY;for(const b of sites())b.site.end-=TDAY;bankRun();const t=Math.floor(pot())-Math.floor(a);note(`${tDate()}の朝になった`);return`クリア！　夜が明けて、${tMD()}になった<small>${[`次の月まで、あと${tCal().left}日`,t>0&&`税金が${yen(t)}たまった`,sites().length&&`工事が${span(TDAY)}早まった`].filter(v=>v).join('、')}</small>`}
+function clearUp(){S.ph=(S.ph+1)%3;if(S.ph)return`クリア！　町が${PHN[S.ph]}になった`;const a=pot();S.clk++;S.coinT-=TDAY;for(const b of fastL())b.site.end-=TDAY;bankRun();const t=Math.floor(pot())-Math.floor(a);note(`${tDate()}の朝になった`);return`クリア！　夜が明けて、${tMD()}になった<small>${[`次の月まで、あと${tCal().left}日`,t>0&&`税金が${yen(t)}たまった`,fastL().length&&`工事が${span(TDAY)}早まった`].filter(v=>v).join('、')}</small>`}
 /* 前に遊んでからの日数を見て、いたみを REST 日分で止め、GONE 日で借金をなくす。画面を見ている間は last を今にしておく */
 function away(){const gap=Date.now()-S.last;S.last=Date.now();/* 教室モードは、閉じていた間の時間を止めておく */if(CLS){if(gap>MIN){S.t0+=gap;S.coinT+=gap;for(const b of sites())b.site.end+=gap;for(const e of S.ex)e.end+=gap}return}if(gap<REST*DAY)return;const q=Math.floor((gap-REST*DAY)/TDAY);for(const b of S.b){if(Number.isFinite(b.a))b.a+=q;if(Number.isFinite(b.bt))b.bt+=q}if(S.b.some(ages))note('るすの間、建物のいたみは1週間で止まっていた');
  if(gap>=GONE*DAY&&S.bk.ln>0){const k=S.bk;k.ln=k.lp=k.od=0;bkLog(k.n,'1か月遊んでいなかったので、借金がなくなった');note('長い間るすにしていたので、銀行の借金がなくなった')}save()}
@@ -238,7 +239,7 @@ function drawBuild(){$('stitle').textContent='建てる';const T=[['home','家']
 let WK=null;
 function drawInfo(soft){const b=pan.b;if(!b||!S.b.includes(b)){closePan();return}const d=B[b.k];$('stitle').innerHTML=`${bname(b)}${(d.cap&&d.cap[0]||b.k==='mayor')&&b.r?` <span class="tag">ランク${b.r}</span>`:''}`;
  if(soft&&!b.site)return;let h=`<div class="hero">${b.r?svgOf(b.k,b.r,130,b):`<svg viewBox="${-40*d.s} ${d.s>1?-132:-50} ${80*d.s} ${(d.s>1?132:50)+36*d.s}" width="100%" height="130" aria-hidden="true">${site(2,d.s,d.s>1?40:26)(0,0)}</svg>`}</div>`;
- if(b.site)h+=`<div class="box"><b>工事中　あと${span(b.site.end-Date.now())}</b><i class="bar"><b style="width:${100-100*(b.site.end-Date.now())/b.site.ms}%"></b></i><small>1問正解すると${quick()}分早まる</small><button class="go" id="wkb">問題をといて、工事を進める</button><small>漢字と計算の、いろいろな問題が出る。いつでもやめられる。素材はもらえない</small>${b.r?'':'<button class="pl" id="stop">工事をやめる（素材は全部もどる）</button>'}</div>`;
+ if(b.site)h+=`<div class="box"><b>工事中　あと${span(b.site.end-Date.now())}</b><i class="bar"><b style="width:${100-100*(b.site.end-Date.now())/b.site.ms}%"></b></i><small>1問正解すると${quick()}分早まる</small><button class="go" id="wkb">問題をといて、工事を進める</button><small>漢字と計算の、いろいろな問題が出る。この建物の工事だけが進む。いつでもやめられる。素材はもらえない</small>${b.r?'':'<button class="pl" id="stop">工事をやめる（素材は全部もどる）</button>'}</div>`;
  if(d.e&&b.r)h+=`<p>${d.e}。</p>`;
  if(b.k==='flw'){const f=FLID[b.f],s=fStage(b);h+=`<div class="box"><b>${s>2?'きれいに咲いている':`あと${f.need-b.g}問正解すると咲く`}</b>${s>2?'<small>同じ花の花びんを、部屋にかざれるよ</small>':`<i class="bar"><b style="width:${100*b.g/f.need}%"></b></i><small>${f.cs.length>1?'何色の花かは、咲いてからのお楽しみ':'どこで問題をといても育つよ'}</small>`}</div>`}
  if(b.k==='house'&&b.r)h+=`<div class="box"><b>住める人数 ${live(b)}人</b><small>近くに公園、店、病院か消防署があると、住める人がふえる</small></div>`;
