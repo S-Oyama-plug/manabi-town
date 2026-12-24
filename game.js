@@ -221,7 +221,7 @@ const after=()=>{grid();autoStaff();hud();save();dirty=true;if(pan.k)drawPan()};
 function openPan(k){if(k!=='info')pan.b=null;pan.k=k;$('sheet').hidden=false;drawPan();$('sbody').scrollTop=0;navs();dirty=true}
 function closePan(){pan.k='';pan.b=null;$('sheet').hidden=true;navs();dirty=true}
 const navs=()=>document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pan.k));
-const drawPan=()=>({go:drawGo,build:drawBuild,people:drawPeople,info:drawInfo,set:drawSet}[pan.k]||(()=>{}))();
+const drawPan=()=>({go:drawGo,build:drawBuild,people:drawPeople,info:drawInfo,set:drawSet,goal:()=>drawGoal()}[pan.k]||(()=>{}))();
 const on=(sel,f,root=$('sbody'))=>root.querySelectorAll(sel).forEach(e=>e.onclick=()=>f(e));
 
 /* いたみが見えている建物を、まとめて修理する */
