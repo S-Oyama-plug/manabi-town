@@ -294,7 +294,7 @@ async function startQuiz(p){const wr=p==='quarry'||p==='cave'&&cave().n>0,mx=few
  closePan();Z={p,l:lib?l:shuf(l),i:0,got:{},s:'',try:0,ch:0,done:0,deck:[],cor:0,blm:[],yen:0,ok1:0,n0:l.length,t:Date.now(),first:p==='first'};logQ(p);openFull('quiz');ask()}
 /* アナリティクスに送る内容。名前や町の名前は入れない */
 const logK=()=>`町ランク「${RANK[S.rank].n}」`,logQ=p=>{if(CLS||typeof ALOG==='undefined')return;const u=`5年 単元${S.q.unit}まで`,lv='計算 '+KEI.LN[p==='cave'?cave().lv:S.q.lv];ALOG.log('manabi-town',{first:'はじめの素材集め',lib:'図書館（見直し）',forest:'ことばの森（読み）',quarry:'石切り場（書き）',mine:'鉱山（計算）',cave:'ふしぎな洞くつ'}[p]||p,p==='first'||p==='lib'?logK():[p==='mine'?lv:p==='cave'?(CF.c.s?'先生の指定':u)+'・'+lv:u,logK()].join('・'))};
-const logOpen=()=>{if(typeof ALOG==='undefined'||/[?&]class=1\b/.test(location.search))return;try{if(localStorage.getItem('manabi-town-op')===dkey())return;localStorage.setItem('manabi-town-op',dkey())}catch(e){return}ALOG.log('manabi-town','町を開く（1日1回）',`${logK()}・${tCal().y}年目・住人${pop()}人`)};
+const logOpen=()=>{if(typeof ALOG==='undefined')return;try{if(localStorage.getItem('manabi-town-op')===dkey())return;localStorage.setItem('manabi-town-op',dkey())}catch(e){return}ALOG.log('manabi-town','町を開く（1日1回）',`${logK()}・${tCal().y}年目・住人${pop()}人`)};
 function openFull(c){$('toast').hidden=true;$('conf').innerHTML='';$('full').className=c;$('full').hidden=false;$('full').scrollTop=0}const closeFull=()=>{$('full').hidden=true;$('full').innerHTML='';for(const b of sites())if(b.site.end<=Date.now())finish(b);after();crowd()};
 const count=()=>{if(Z){const n=Date.now();S.day.ms+=Math.min(30000,n-Z.t);Z.t=n}};
 /* もらえる数：[入力で1回め, 入力で2回め, 4択（書きは手本）] */

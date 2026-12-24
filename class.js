@@ -1,7 +1,7 @@
 /* 教室モード。7割ほど進んだ見本の町を、児童の町とは別の保存場所（KEYC）で開き、日付を好きなだけ進める。先生が画面に映して使う
- * 入り方：教師モードのボタンか、アドレスのうしろに ?class=1 を付ける。自然には日付が進まず、アナリティクスとプレイ時間にも数えない
+ * 入り方：教師モードの画面のボタンだけ。開いたままページを読み直しても続くように、このタブの間だけ印（KEYT）を残す。自然には日付が進まず、アナリティクスとプレイ時間にも数えない
  * CLS は game.js にある。1 のあいだ、時間の止め方（away）と記録（logQ・logOpen）が変わる */
-const KEYC='manabi-town-class',KEY1=KEY;
+const KEYC='manabi-town-class',KEY1=KEY,KEYT='mt-class',cTab=v=>{try{if(v===undefined)return sessionStorage.getItem(KEYT);v?sessionStorage.setItem(KEYT,'1'):sessionStorage.removeItem(KEYT)}catch(e){}};
 /* 見本の町。開いた日によらず、いつも同じ形になる。D 町の日（8年目の4月1日） */
 function classTown(){const s=fresh(),D=(7*12+3)*MLEN,now=Date.now(),use=new Set();s.b=[];s.name='教室の町';s.intro=3;s.rank=2;s.clk=D;s.gd={off:1};s.tot=1200;
  let id=1;const put=(k,x,y,r=1,o={})=>{for(let i=0;i<B[k].s;i++)for(let j=0;j<B[k].s;j++)use.add(x+i+','+(y+j));s.b.push({id:id++,k,x,y,r,s:0,...o})};
@@ -29,8 +29,8 @@ function classTown(){const s=fresh(),D=(7*12+3)*MLEN,now=Date.now(),use=new Set(
 let CU=[],CM='',CO=true;
 const cBox=document.createElement('section');cBox.id='cls';cBox.hidden=true;cBox.setAttribute('aria-label','教室モード');document.body.append(cBox);
 const cLoad=t=>{S=t;boot2();drawCls()};
-function openClass(){if(CLS)return;saveNow();clearTimeout(saveT);CLS=1;KEY=KEYC;CU=[];CM='';let t=null;try{t=load()}catch(e){}cLoad(t||classTown());setTimeout(()=>CLS&&whole(),50)}
-function leaveClass(){if(!CLS)return;saveNow();clearTimeout(saveT);CLS=0;KEY=KEY1;closePan();cLoad(load()||fresh())}
+function openClass(){if(CLS)return;saveNow();clearTimeout(saveT);CLS=1;KEY=KEYC;cTab(1);CU=[];CM='';let t=null;try{t=load()}catch(e){}cLoad(t||classTown());setTimeout(()=>CLS&&whole(),50)}
+function leaveClass(){if(!CLS)return;saveNow();clearTimeout(saveT);CLS=0;KEY=KEY1;cTab(0);closePan();cLoad(load()||fresh())}
 /* n 日進める。町の1日ずつ、税金・工事・いたみ・銀行を進める。税金は月が変わるたびに自動で受けとる */
 function classGo(n){n=Math.floor(n);if(!CLS||!(n>0))return;n=Math.min(1800,n);CU.push(JSON.stringify(S));CU=CU.slice(-10);
  const tot=()=>S.bk.sv+sum(KABU,k=>valF(k[0],bkNow())),a={b:tot(),c:S.coin,o:fixL().length,d:S.b.filter(dead).length,s:sites().length};let tax=0;
@@ -38,7 +38,7 @@ function classGo(n){n=Math.floor(n);if(!CLS||!(n>0))return;n=Math.min(1800,n);CU
   if(tCal().m!==m){const v=Math.trunc(income());tax+=v;S.coin=Math.max(0,S.coin+v);S.coinT=Date.now()}bankRun()}
  S.a5=0;const o=fixL().length,d=S.b.filter(dead).length,df=v=>(v<0?'－':'＋')+yen(Math.abs(Math.round(v)));
  CM=[`${n}日進めた`,tax&&`税金 ${df(tax)}`,`銀行 ${df(tot()-a.b)}`,sites().length<a.s&&`工事が${a.s-sites().length}つ完成`,o>a.o&&`いたんだ建物 ${a.o}→${o}`,d>a.d&&`寿命の家 ${a.d}→${d}`].filter(x=>x).join('、');
- IMG.clear();ground=null;after();if(!$('full').hidden&&$('full').className==='bank')drawBank();if(pan.k)drawPan();drawCls()}
+ IMG.clear();ground=null;after();if(!$('full').hidden&&$('full').className==='bank')drawBank();if(pan.k)drawPan();drawCls();saveNow()}
 /* 進めている途中の完成は、お祝いを出さずに記録だけする */
 function classDone(b){b.r=b.site.to;b.site=null;b.m=0;b.a=tDays();if(b.k==='house')b.bt=b.a;autoStaff();note(`${bname(b)}が${b.r>1?`ランク${b.r}になった`:'完成した'}`)}
 function drawCls(){cBox.hidden=!CLS;document.body.classList.toggle('clsm',!!CLS);if(!CLS)return;cShow();
@@ -54,4 +54,4 @@ let cD='';setInterval(()=>{if(!CLS)return;cShow();const d=tDate();if(d!==cD){cD=
 /* 設定：見本の町を児童の町にうつせないように、うつす・やり直すの欄をかくす */
 drawSet=(f=>function(){f();if(!CLS)return;for(const i of['ex','rs'])$(i)?.closest('.box').remove()})(drawSet);
 drawTeach=(f=>function(){f();if(!TM.in||CLS)return;const e=document.createElement('section');e.className='tb';e.innerHTML='<h2>教室モード</h2><p>7割ほど進んだ見本の町を開き、日付を好きなだけ進められます。大きな画面に映して、銀行や老朽化のしくみを見せるときに使います。この端末の町は変わりません。</p><button class="go" id="tcl">教室モードを開く</button>';$('full').querySelector('header').after(e);$('tcl').onclick=()=>{closeFull();openClass()}})(drawTeach);
-if(/[?&]class=1\b/.test(location.search))openClass();
+if(cTab())openClass();
