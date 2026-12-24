@@ -1,0 +1,20 @@
+/* 素材をつくる施設（問題をといた時間でつくる）と、素材をお金にかえる買い取り所。数字は data.js の MFAC・MCAP・SELL */
+/* 1問につき60秒までを、といた時間として数える。働く人がいる施設が、1分ごとにランクの数だけつくる。b.mk は [1つめの数, 2つめの数, たまった時間, 仕込み]。仕込みがあると、その分だけ、つくる数が2倍になる */
+function mkTime(){if(!Z||Z.first||!Z.t0)return 0;const ms=Math.min(6e4,Math.max(0,Date.now()-Z.t0));Z.t0=0;let all=0;
+ for(const b of S.b){if(!MFAC[b.k]||b.r<1||b.s<1)continue;const m=b.mk=b.mk||[0,0,0,0],cap=MCAP[b.r-1];if(m[0]+m[1]>=cap){m[2]=0;continue}m[2]+=ms;while(m[2]>=6e4){m[2]-=6e4;const ex=Math.min(b.r,Math.floor(m[3]||0));for(let i=0;i<b.r+ex&&m[0]+m[1]<cap;i++){if(i>=b.r)m[3]--;m[m[0]<=m[1]?0:1]++;all++}}}
+ Z.mk=(Z.mk||0)+all;return all}
+const mkL=()=>S.b.filter(b=>mkN(b)>0);
+function mkTake(l){const g={};for(const b of l){MFAC[b.k].forEach((k,i)=>{const n=b.mk[i];if(n){S.mats[k]+=n;g[k]=(g[k]||0)+n;b.mk[i]=0}})}const t=Object.entries(g).map(([k,n])=>`${M[k][0]}${n}個`).join('、');if(t){toast(`${t}を受け取った！`);seOk()}after()}
+/* 売り値。買い取り所のランクで上がる */
+const sellP=(k,r)=>SELL[k][r-1];let SL={};
+/* つぎのランクに使う素材。まだ建てていない建物の分を合わせる */
+function keepM(){const n=rankNeed(),o=Object.fromEntries(MK.map(k=>[k,0]));if(n){const add=(k,c)=>{for(const m in B[k].c)o[m]+=B[k].c[m]*c};for(const[k,m]of n.r.need){const v=k==='shop'?S.b.filter(b=>B[b.k].shop).length:S.b.filter(b=>b.k===k).length;if(v<m)add(k==='shop'?'bakery':k,m-v)}if(pop()<n.r.pop)add('house',Math.min(5,Math.ceil((n.r.pop-pop())/3)))}return o}
+const mkBox=b=>{if(!b.r)return'';
+ if(MFAC[b.k]){const m=b.mk||[0,0,0,0],pr=Math.floor(m[3]||0),cap=MCAP[b.r-1],n=mkN(b),o=mkL().filter(x=>x!==b).length;return`<div class="box"><b>できた素材　${n}／${cap}個</b><div class="mkr">${MFAC[b.k].map((k,i)=>`<span>${icon(k,40)}<b>${m[i]}</b><small>${M[k][0]}</small></span>`).join('')}</div>${b.s?n>=cap?'<small class="ng">いっぱいで、もうつくれない。受け取ろう</small>':`<i class="bar"><b style="width:${100*m[2]/6e4}%"></b></i><small>問題を1分とくごとに、${b.r+Math.min(b.r,pr)}個できる。つぎまで、あと${Math.ceil((6e4-m[2])/1000)}秒</small>`:'<small class="ng">働く人がいないので、つくれない。下の「＋」で人をふやそう</small>'}<div class="mkp"><b>仕込み　${pr}／${PREP[b.r-1]}個分</b><small>${pr?'いま問題をとくと、仕込みを使って2倍できる。':''}遊んでいない間も、1時間に1個分ずつ進む</small></div><button class="go" id="mkt" ${n?'':'disabled'}>受け取る</button>${o&&n?'<button class="pl" id="mka">ほかの施設の分も、まとめて受け取る</button>':''}</div>`}
+ if(b.k==='kaitori'){const kp=keepM(),tot=sum(MK,k=>(SL[k]||0)*sellP(k,b.r));return`<div class="box"><b>素材を売る</b><small>「残す」は、つぎのランクの建物に使う分</small><div class="slg">${MK.map(k=>{const h=S.mats[k],v=Math.min(h,SL[k]||0);return`<div><span class="sli">${icon(k,28)}</span><span class="sln">${M[k][0]} ${h}個<small>1個${sellP(k,b.r)}円${kp[k]?`・残す${kp[k]}`:''}</small></span><button data-sl="${k}" data-n="-10" aria-label="${M[k][0]}を10個へらす" ${v?'':'disabled'}>−10</button><b>${v}</b><button data-sl="${k}" data-n="10" aria-label="${M[k][0]}を10個ふやす" ${v<h?'':'disabled'}>＋10</button></div>`}).join('')}</div><div class="slb"><button class="pl" id="sla">余った分を全部選ぶ</button><button class="pl" id="slz">やり直す</button></div><button class="go" id="slo" ${tot?'':'disabled'}>${tot?`${yen(tot)}で売る`:'売る素材を選ぼう'}</button></div>`}
+ return''};
+function mkOn(b){if($('mkt'))$('mkt').onclick=()=>mkTake([b]);if($('mka'))$('mka').onclick=()=>mkTake(mkL());if(b.k!=='kaitori'||!b.r)return;
+ on('[data-sl]',e=>{const k=e.dataset.sl,n=+e.dataset.n,v=SL[k]||0;SL[k]=Math.max(0,Math.min(S.mats[k],n<0?Math.ceil(v/10)*10-10:v+n));drawInfo()});
+ if($('sla'))$('sla').onclick=()=>{const kp=keepM();SL={};for(const k of MK)SL[k]=k==='gold'?0:Math.max(0,S.mats[k]-kp[k]);if(!sum(MK,k=>SL[k]))toast('余っている素材はないよ');drawInfo()};$('slz').onclick=()=>{SL={};drawInfo()};
+ $('slo').onclick=()=>{let y=0,c=0;for(const k of MK){const n=Math.min(S.mats[k],SL[k]||0);S.mats[k]-=n;y+=n*sellP(k,b.r);c+=n}SL={};if(!c)return drawInfo();S.coin+=y;note(`素材を${c}個売って、${yen(y)}になった`);toast(`${c}個売って、${yen(y)}になった！`);seOk();after()}}
+Object.assign(HATS,{kikori:'helmet',renga:'helmet',koba:'helmet'});Object.assign(TALK,{kikori:['いい木がとれたよ','葉っぱも集めておいたよ'],renga:['レンガが焼けたよ','かまどは、あついぞ'],koba:['ガラスがきれいにできたよ','鉄をのばすのは力がいるんだ'],kaitori:['余った素材はないかい？','いい値段で買うよ']});

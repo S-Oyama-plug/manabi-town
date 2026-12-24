@@ -22,6 +22,10 @@ books:shopB('本屋','10問のうち8問以上に正解したときの金がふ�
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
 furni:shopB('家具屋','自分の部屋の家具を買える。品物は毎日かわる',{one:1}),
 koumu:{n:'工務店',g:'work',rk:1,c:{wood:20,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をとくと、工事がもっと早く進む'},
+kikori:{n:'木こり小屋',g:'work',rk:0,c:{wood:10,leaf:10,stone:6},t:HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、木と葉をつくる'},
+renga:{n:'れんが工場',g:'work',rk:1,c:{wood:15,stone:20,brick:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、石とレンガをつくる'},
+koba:{n:'町工場',g:'work',rk:1,c:{stone:15,brick:15,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、鉄とガラスをつくる'},
+kaitori:{n:'買い取り所',g:'work',rk:1,c:{wood:15,brick:10,iron:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'余った素材を売って、お金にできる'},
 park:{n:'公園',g:'work',rk:1,c:{leaf:10,wood:5},t:2*HOUR,cap:[0],up:[],e:'近くの家に住める人が1人ふえる'},
 library:{n:'図書館',g:'big',rk:2,c:{wood:50,brick:30,glass:20},t:12*HOUR,cap:[4,7,11],up:[[6,{wood:25,brick:20,glass:15},12*HOUR],[10,{wood:50,brick:40,glass:30},DAY]],one:1,e:'まちがえた問題を、まとめて見直せる'},
 fire:{n:'消防署',g:'big',rk:2,c:{brick:60,iron:40},t:12*HOUR,cap:[6,10,15],up:[[8,{brick:35,iron:25},12*HOUR],[14,{brick:70,iron:50},DAY]],e:'近くの家に住める人が1人ふえる'},
@@ -45,6 +49,9 @@ B.path.road=1;for(const[u,l]of[['road','path'],['green','tree flower'],['obj','b
 B.florist.one=1;B.kazari.one=1;Object.assign(B,{azumaya:{n:'あずまや',g:'deco',rk:1,fl:2,c:{wood:12,brick:6,stone:6}},merry:{n:'メリーゴーランド',g:'deco',rk:1,fl:3,c:{iron:15,glass:10,wood:10}},kikyu:{n:'気球',g:'deco',rk:1,fl:3,c:{iron:8,glass:8,leaf:12}},flw:{n:'花',g:'deco',u:'flw',rk:0,c:{}}});for(const k in B)if(B[k].fl)B[k].u='kz';
 const DSUB=[['road','道'],['green','緑と花'],['obj','置き物'],['ser','シリーズ'],['kz','飾り屋の飾り'],['flw','花の種']],FSTOCK=[6,8,10],FRARE=[2,3,4];
 for(const k in B)B[k].k=k,B[k].s=B[k].s||1;
+/* 素材をつくる施設：つくる物。MCAP はランクごとの、ためられる数。SELL は素材1個の売り値（買い取り所のランク1・2・3） */
+const MFAC={kikori:['wood','leaf'],renga:['stone','brick'],koba:['iron','glass']},MCAP=[20,40,60],/* 仕込み：1時間に1個分ずつ、働く人がいる施設で進む（遊んでいない間も）。これだけでは素材にならず、問題をといたときに、つくる数が2倍になって減っていく。PREP はためられる数 */PREP=[10,20,30],mkPrep=ms=>{for(const b of S.b)if(MFAC[b.k]&&b.r>0&&b.s>0){const m=b.mk=b.mk||[0,0,0,0];m[3]=Math.min(PREP[b.r-1],(m[3]||0)+Math.max(0,ms)/HOUR)}},mkN=b=>MFAC[b.k]&&b.r>0&&b.mk?b.mk[0]+b.mk[1]:0,
+SELL={wood:[10,12,15],leaf:[10,12,15],stone:[10,12,15],brick:[10,12,15],iron:[15,18,22],glass:[15,18,22],gold:[100,120,150]};
 const JOB={field:'農家',school:'学校',koumu:'工務店'};
 
 /* 問題の場所 */

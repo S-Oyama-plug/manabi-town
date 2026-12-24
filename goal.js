@@ -17,6 +17,7 @@ function gTodo(){const L=[],add=(t,b,f)=>L.some(x=>x[0]===t)||L.push([t,b,f]),go
  if(n&&n.ok&&!n.r.soon)add(`条件がそろった。「${n.r.n}」にしよう`,'ランクを上げる',rankUp);else if(d)add(d[0],'行く',d[1]);const has1=w=>d&&d[0].includes(w);
  if(S.qs.some(qDone))add('お願いをかなえた。お礼をもらおう','行く',()=>{closePan();if(getComputedStyle($('tg')).display!=='none'&&!$('side').classList.contains('open'))$('tg').click()});
  if(S.ex.some(e=>e.ok)&&!has1('調査隊'))add('調査隊が帰ってきた。見つけた物を見よう','行く',()=>openCol(S.ex.find(e=>e.ok).k));
+ if(mkL().length&&!has1('いっぱい'))add('施設で素材ができている','受け取る',()=>mkTake(mkL()));
  if(S.a5>=5&&pot()>=1)add('町の税金がたまっている','受け取る',takeCoin);
  if(S.b.some(b=>dead(b)&&!b.site)&&!has1('寿命'))add('寿命がきた家を、取りこわそう','行く',go(S.b.find(b=>dead(b)&&!b.site)));if(fixL().length&&!has1('いたんだ'))add('いたんだ建物を、修理しよう','行く',()=>{pan.tab='home';openPan('build')});
  for(const b of works())if(b.s>1&&money(b).net<0){add(`${bname(b)}が赤字。働く人をへらそう`,'行く',go(b));break}
