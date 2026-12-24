@@ -9,8 +9,8 @@ const rnd01=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+77,0xc2
 const nrm=(a,b)=>Math.sqrt(-2*Math.log(1-rnd01(a,b)*.999999))*Math.cos(2*Math.PI*rnd01(a,b+500));
 const PX={};/* 日ごとの値段。世界の株の動きにつられる分と、それぞれの動きを合わせる。ときどき大きく下がる */
 function px(id,n){const[,,mu,sg,p0,w]=KID[id],j=KABU.findIndex(k=>k[0]===id),l=PX[id]||(PX[id]=[p0]),t=Math.max(0,n-BK.base);for(let i=l.length;i<=t;i++){const m=nrm(i,1),z=j?w*m+Math.sqrt(1-w*w)*nrm(i,j+1):m,s=sg/Math.sqrt(BK.y),cr=rnd01(i,9)<.02/MDAY?-.1:0;l.push(l[i-1]*Math.exp(mu/BK.y-s*s/2+.002*sg/.17/MDAY+s*z+cr*sg/.17))}return l[t]}
-/* クリアで進んだ町の日数も数える。町の10日（現実の1日分）で、銀行の日付が1つ進む */
-const bkOff=()=>Math.floor((S.clk||0)/(30/MDAY)),bkNow=()=>Math.max(S.bk.n,dayN()+bkOff());
+/* クリアで進んだ町の日数も数える。町の MLEN÷MDAY 日（現実の1日分）で、銀行の日付が1つ進む */
+const bkOff=()=>Math.floor((S.clk||0)/(MLEN/MDAY)),bkNow=()=>Math.max(S.bk.n,dayN()+bkOff());
 const f1=v=>Math.floor(v+1e-6).toLocaleString('ja-JP'),pc=v=>(v>=0?'＋':'－')+Math.abs(v*100).toFixed(1)+'％',sg1=v=>(v>=0?'＋':'－')+f1(Math.abs(v));
 const fixBk=d=>{const n=v=>Number.isFinite(+v)?Math.max(0,+v):0,t=dayN();d=d&&typeof d==='object'?d:{};const q=Math.max(t,n(d.n)),ps=Array.isArray(d.pos)?d.pos:[];
  /* つみたてが1種類だったころの記録は、世界の株にする。信用取引の保証金は、貯金にもどす */
@@ -21,14 +21,14 @@ const bkLog=(n,t)=>{S.bk.log.push([bkT(n),t]);S.bk.log=S.bk.log.slice(-20)};
 const valF=(id,n)=>S.bk.f[id].u*px(id,n),monF=()=>sum(KABU,k=>S.bk.f[k[0]].mon),/* 1か月に買える上限。500円きざみで、少なくとも500円 */
 capF=()=>Math.min(BK.cap/12,Math.max(500,Math.floor(salary()/3/500)*500)),openF=id=>bkR()>(id==='fund'?1:2);
 /* 銀行の日付 n を、町の日数にする */
-const bkT=n=>Math.max(0,tDays()-(bkNow()-n)*(30/MDAY));
+const bkT=n=>Math.max(0,tDays()-(bkNow()-n)*(MLEN/MDAY));
 /* 工事のための借金。町の1年に入る税金の3分の1まで（少なくとも5万円）。12か月で、毎月1日に返す。返せないと、金利が上がり、新しく借りられない */
 const loanMax=()=>Math.max(50000,Math.floor(income()*4/1000)*1000),loanLeft=()=>S.bk.od?0:Math.max(0,Math.floor(loanMax()-S.bk.ln));
 function borrow(v,what){const k=S.bk;k.ln+=v;k.lp=Math.ceil(k.ln/12);bkLog(bkNow(),`${what}のために${yen(v)}借りた`)}
 const loanInt=()=>Math.ceil(S.bk.ln*(S.bk.od?BK.late:BK.loan)/12),loanDue=()=>Math.ceil(Math.min(S.bk.ln,S.bk.lp))+loanInt();
 function loanMonth(n){const k=S.bk;if(!(k.ln>0))return;const i=loanInt(),v=loanDue();if(k.sv+S.coin>=v){const a=Math.min(k.sv,v),c=Math.ceil(v-a);k.sv-=a;S.coin=Math.max(0,S.coin-c);k.ln=Math.max(0,k.ln-(v-i));k.od=0;if(k.ln<1){k.ln=k.lp=0;const t='銀行の借金を全部返した';bkLog(n,t);note(t)}else bkLog(n,`借金を${yen(v)}返した（うち利息${yen(i)}）`)}else{k.ln+=i;k.od=1;const t=`お金が足りなくて、借金の${yen(v)}を返せなかった。金利が年14.6％に上がる`;bkLog(n,t);note(t)}}
 /* 月が変わっていたら、変わった月の数だけつみたてる。買えない月があれば1を返す */
-function bkMonth(n,td){const k=S.bk,m=Math.floor(td/30);let bad=0;if(k.mo<0||k.mo>Math.floor(tDays()/30)){k.mo=m;return 0}while(k.mo<m){k.mo++;loanMonth(n);let room=capF();for(const[id]of KABU){const f=k.f[id],a=Math.min(f.mon,room);if(!a||!openF(id))continue;if(k.sv>=a){k.sv-=a;room-=a;f.u+=a/px(id,n);f.pay+=a}else bad=1}}return bad}
+function bkMonth(n,td){const k=S.bk,m=Math.floor(td/MLEN);let bad=0;if(k.mo<0||k.mo>Math.floor(tDays()/MLEN)){k.mo=m;return 0}while(k.mo<m){k.mo++;loanMonth(n);let room=capF();for(const[id]of KABU){const f=k.f[id],a=Math.min(f.mon,room);if(!a||!openF(id))continue;if(k.sv>=a){k.sv-=a;room-=a;f.u+=a/px(id,n);f.pay+=a}else bad=1}}return bad}
 /* 利息・つみたてを、銀行の1日ずつ進める */
 function bankRun(){const k=S.bk;if(!k)return;const to=dayN()+bkOff(),mo=k.mo;if(to<=k.n){if(bkMonth(k.n,tDays()))bkLog(k.n,'貯金が足りなくて、つみたてできない月があった');if(k.mo!==mo)save();return}let from=Math.max(k.n,to-400),am=k.sv,fz=0;for(let n=from+1;n<=to;n++){k.n=n;k.sv+=k.sv*BK.save/BK.y*(1-BK.tax);for(const[id]of KABU)k.f[id].u*=1-BK.fee/BK.y;
   if(bkMonth(n,bkT(n)))fz=1;
