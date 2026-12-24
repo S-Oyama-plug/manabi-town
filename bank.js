@@ -1,6 +1,6 @@
 /* 銀行。現実の3日（MDAY）を、町の1か月として計算する（36日で1年）。利息と株の値段は毎日、つみたては1か月に1回。金利と決まりは、2026年12月の日本の数字に合わせた
  * 貯金：普通預金 年0.5％／つみたて：税金なし（NISA のつみたて投資枠と同じ）／信用取引：買方金利 年2.80％、貸株料 年1.15％、保証金30％以上、維持率20％、期限6か月
- * 値段は日付から決まるので、同じ日なら、どの町でも同じ。読みこみ直しても変わらない */
+ * 値段は銀行の日付から決まる。日付が同じ町どうしなら、値段も同じ。読みこみ直しても変わらない */
 const BK={save:.005,tax:.20315,buy:.028,sell:.0115,keep:.2,y:12*MDAY,term:6*MDAY,max:3,fee:.001,base:Math.floor(Date.UTC(2026,9,1)/864e5)};
 /* 平均の伸び（年）と、値動きの大きさ（年） */
 const KABU=[['fund','世界の株セット',.06,.17,100],['food','食品会社',.04,.22,100],['rail','鉄道会社',.05,.28,100],['robo','ロボット会社',.08,.45,100]],KID=Object.fromEntries(KABU.map(k=>[k[0],k]));
@@ -9,17 +9,18 @@ const rnd01=(a,b)=>{let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul(b+77,0xc2
 const nrm=(a,b)=>Math.sqrt(-2*Math.log(1-rnd01(a,b)*.999999))*Math.cos(2*Math.PI*rnd01(a,b+500));
 const PX={};/* 日ごとの値段。世界の株の動きに半分つられ、残りは会社ごとの動き。ときどき大きく下がる */
 function px(id,n){const[,,mu,sg,p0]=KID[id],j=KABU.findIndex(k=>k[0]===id),l=PX[id]||(PX[id]=[p0]),t=Math.max(0,n-BK.base);for(let i=l.length;i<=t;i++){const m=nrm(i,1),z=j?.5*m+.866*nrm(i,j+1):m,s=sg/Math.sqrt(BK.y),cr=rnd01(i,9)<.02/MDAY?-.1:0;l.push(l[i-1]*Math.exp(mu/BK.y-s*s/2+.002/MDAY+s*z+cr*sg/.17))}return l[t]}
-const bkNow=()=>Math.max(S.bk.n,dayN());
+/* クリアで進んだ町の日数も数える。町の10日（現実の1日分）で、銀行の日付が1つ進む */
+const bkOff=()=>Math.floor((S.clk||0)/(30/MDAY)),bkNow=()=>Math.max(S.bk.n,dayN()+bkOff());
 const f1=v=>Math.floor(v+1e-6).toLocaleString('ja-JP'),pc=v=>(v>=0?'＋':'－')+Math.abs(v*100).toFixed(1)+'％',sg1=v=>(v>=0?'＋':'－')+f1(Math.abs(v));
 const fixBk=d=>{const n=v=>Number.isFinite(+v)?Math.max(0,+v):0,t=dayN();d=d&&typeof d==='object'?d:{};if(d.md!==MDAY&&n(d.n)){const q=Math.max(t,n(d.n));d={...d,u:n(d.pay)/px('fund',q),pos:(Array.isArray(d.pos)?d.pos:[]).filter(p=>p&&KID[p.c]).map(p=>({...p,p:px(p.c,q),d:q,w:0}))}}return{md:MDAY,sv:n(d.sv),n:n(d.n)||t,mon:Math.floor(n(d.mon)),u:n(d.u),pay:n(d.pay),pos:(Array.isArray(d.pos)?d.pos:[]).filter(p=>p&&KID[p.c]&&p.c!=='fund'&&(p.s===1||p.s===-1)&&n(p.a)&&n(p.p)).map(p=>({c:p.c,s:p.s,m:n(p.m),a:n(p.a),p:n(p.p),d:n(p.d),f:n(p.f),w:p.w?1:0})).slice(0,BK.max),log:(Array.isArray(d.log)?d.log:[]).filter(x=>Array.isArray(x)&&x.length===2).map(x=>[n(x[0]),esc(String(x[1]))]).slice(-20)}};
-const bkLog=(n,t)=>{S.bk.log.push([n,t]);S.bk.log=S.bk.log.slice(-20)};
+const bkLog=(n,t)=>{S.bk.log.push([n-bkOff(),t]);S.bk.log=S.bk.log.slice(-20)};
 /* 建てた株の、いまのもうけ（手数料を引いたあと）と、保証金の維持率 */
 const gainP=(p,n)=>p.a*(px(p.c,n)/p.p-1)*p.s-p.f,keepP=(p,n)=>(p.m+gainP(p,n))/p.a;
 /* 決済。もうけには税金。保証金でも足りない損は、貯金、手持ちの順に引く */
 function closeP(p,n,why=''){const g=gainP(p,n),tx=g>0?g*BK.tax:0,b=p.m+g-tx;S.bk.pos.splice(S.bk.pos.indexOf(p),1);S.bk.sv+=b;let t=`${why}${KID[p.c][1]}の株を決済。${g>=0?`もうけ ${f1(g)}円、税金 ${f1(tx)}円`:`損 ${f1(-g)}円`}`;
  if(S.bk.sv<0){let r=-S.bk.sv;S.bk.sv=0;const c=Math.min(S.coin,Math.ceil(r));S.coin-=c;r=Math.max(0,r-c);t+=`。貯金で足りない${yen(c)}を、手持ちからはらった`;if(r>0)t+=`。まだ足りない${f1(r)}円は、町長だけ特別に、銀行がはらった`}bkLog(n,t);return{g,t}}
 /* 1日（町の1か月）ずつ、利息・つみたて・信用取引を進める */
-function bankRun(){const k=S.bk,to=dayN();if(!k||to<=k.n)return;let from=Math.max(k.n,to-400),am=k.sv,fz=0;for(let n=from+1;n<=to;n++){k.n=n;k.sv+=k.sv*BK.save/BK.y*(1-BK.tax);if(k.u)k.u*=1-BK.fee/BK.y;
+function bankRun(){const k=S.bk,to=dayN()+bkOff();if(!k||to<=k.n)return;let from=Math.max(k.n,to-400),am=k.sv,fz=0;for(let n=from+1;n<=to;n++){k.n=n;k.sv+=k.sv*BK.save/BK.y*(1-BK.tax);if(k.u)k.u*=1-BK.fee/BK.y;
   if(k.mon&&bkR()>1&&(n-BK.base)%MDAY===0){if(k.sv>=k.mon){k.sv-=k.mon;k.u+=k.mon/px('fund',n);k.pay+=k.mon}else fz=1}
   for(const p of[...k.pos]){p.f+=p.a*(p.s>0?BK.buy:BK.sell)/BK.y;const w=keepP(p,n);if(n-p.d>=BK.term)note(closeP(p,n,'期限の6か月がきたので、').t);else if(w<BK.keep){if(p.w||w<=0)note(closeP(p,n,'保証金が足りないままなので、').t);else{p.w=1;const t=`${KID[p.c][1]}の株で「追証」。あしたまでに保証金を足さないと、決済される`;bkLog(n,t);note(t)}}else p.w=0}}
  if(fz)bkLog(to,'貯金が足りなくて、つみたてできない月があった');save()}

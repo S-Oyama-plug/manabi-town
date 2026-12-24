@@ -74,6 +74,8 @@ const SEA_LIFE=[
 /* お金。現実の MDAY 日が町の1か月。住人1人の月収2万円をもとに、全部の値段を決める
  * PAY 月収　EARN 1人が1か月に売り上げるお金　TAXR 店などのもうけから町に入る税金　PRICE 服、FPRICE 家具、SPRICE 花の種（めずらしさの順） */
 /* QPAY 問題1問の給料。何問といても同じ */
+/* 町の時間。CLEAR 1回で正解する割合。これをこえるとクリアで、朝→昼→夜→次の朝と進む。TDAY 町の1日の長さ（1か月は30日） */
+const CLEAR=.7,TDAY=3*DAY/30,PHN=['朝','昼','夜'];
 const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
 const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[8,10,12],RARE_MAX=[3,4,5];
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
