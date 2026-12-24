@@ -1,6 +1,7 @@
 /* 「町の目標」：つぎのランクになる条件と、いま何をすればよいかを見せる。どの行からも、その場所へ行ける */
 /* 建物 k を建てるために、いま必要なこと。[説明, ボタン, おしたとき] */
 function gHow(k,s){const d=B[k],w=S.b.find(b=>b.k===k&&b.site&&!b.r);if(w)return[`工事中。あと${span(w.site.end-Date.now())}`,'工事を進める',()=>{pan.b=w;openPan('info')}];
+ if(noJob(k))return['仕事をさがしている人がいない。家を建てて、住人をふやそう','家を建てる',()=>{pan.tab='home';openPan('build')}];
  const l=Object.entries(d.c).filter(([m,n])=>S.mats[m]<n);if(l.length){const p=[...new Set(l.map(([m])=>Object.keys(PLACE).find(q=>PLACE[q].m&&PLACE[q].m.includes(m))).filter(Boolean))].map(q=>`${PLACE[q].n}（${PLACE[q].d}）`);return[`${s?s+'。':''}素材があと、${l.map(([m,n])=>`${M[m][0]}${n-S.mats[m]}個`).join('、')}いる。${p.length?p.join('、')+'で集まる':''}`,'問題をとく',()=>openPan('go')]}
  if(sites().length>=RANK[S.rank].sites)return[`${s?s+'。':''}素材はそろっている。いまの工事が終わったら建てよう`,'工事を見る',()=>{pan.b=sites()[0];openPan('info')}];
  return[`${s?s+'。':''}素材がそろっている。もう建てられる`,'建てる',()=>{pan.tab=d.g;openPan('build')}]}

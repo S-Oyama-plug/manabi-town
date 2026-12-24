@@ -14,7 +14,7 @@ const SHOP_UP=[[5,{wood:20,brick:15,glass:5},4*HOUR],[9,{wood:30,brick:30,glass:
 const shopB=(n,e,x={})=>({n,g:'work',rk:1,c:{wood:15,brick:10,glass:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,shop:1,e,...x});
 const B={
 house:{n:'木の家',n2:'二階建て',g:'home',rk:0,c:{wood:6,stone:4},t:30*MIN,live:[3,6],up:[[0,{wood:12,stone:8,brick:10},2*HOUR,1]],e:'住人が3人くらす'},
-field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
+field:{n:'畑',jb:1,g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
 florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','お金を貯金したり、投資したり、借りたりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
@@ -22,9 +22,9 @@ books:shopB('本屋','10問のうち8問以上に正解したときの金がふ�
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
 furni:shopB('家具屋','自分の部屋の家具を買える。品物は毎日かわる',{one:1}),
 koumu:{n:'工務店',g:'work',rk:1,c:{wood:20,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をとくと、工事がもっと早く進む'},
-kikori:{n:'木こり小屋',g:'work',rk:0,c:{wood:10,leaf:10,stone:6},t:HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、木と葉をつくる'},
-renga:{n:'れんが工場',g:'work',rk:1,c:{wood:15,stone:20,brick:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、石とレンガをつくる'},
-koba:{n:'町工場',g:'work',rk:1,c:{stone:15,brick:15,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'問題をといた時間で、鉄とガラスをつくる'},
+kikori:{n:'木こり小屋',g:'work',rk:0,c:{wood:10,leaf:10,stone:6},t:HOUR,cap:[3,6,10],up:SHOP_UP,jb:1,e:'問題をといた時間で、木と葉をつくる'},
+renga:{n:'れんが工場',g:'work',rk:1,c:{wood:15,stone:20,brick:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,jb:1,e:'問題をといた時間で、石とレンガをつくる'},
+koba:{n:'町工場',g:'work',rk:1,c:{stone:15,brick:15,iron:10},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,jb:1,e:'問題をといた時間で、鉄とガラスをつくる'},
 kaitori:{n:'買い取り所',g:'work',rk:1,c:{wood:15,brick:10,iron:5},t:2*HOUR,cap:[3,6,10],up:SHOP_UP,one:1,e:'余った素材を売って、お金にできる'},
 park:{n:'公園',g:'work',rk:1,c:{leaf:10,wood:5},t:2*HOUR,cap:[0],up:[],e:'近くの家に住める人が1人ふえる'},
 library:{n:'図書館',g:'big',rk:2,c:{wood:50,brick:30,glass:20},t:12*HOUR,cap:[4,7,11],up:[[6,{wood:25,brick:20,glass:15},12*HOUR],[10,{wood:50,brick:40,glass:30},DAY]],one:1,e:'まちがえた問題を、まとめて見直せる'},
@@ -52,6 +52,8 @@ for(const k in B)B[k].k=k,B[k].s=B[k].s||1;
 /* 素材をつくる施設：つくる物。MCAP はランクごとの、ためられる数。SELL は素材1個の売り値（買い取り所のランク1・2・3） */
 const MFAC={kikori:['wood','leaf'],renga:['stone','brick'],koba:['iron','glass']},MCAP=[20,40,60],/* 空の施設が、いっぱいになるまでの、問題をとく時間。どのランクも同じ */MFULL=7*MIN,mkT=r=>MFULL/MCAP[r-1],/* 仕込み：1時間に1個分ずつ、働く人がいる施設で進む（遊んでいない間も）。これだけでは素材にならず、問題をといたときに、つくる数が2倍になって減っていく。PREP はためられる数 */PREP=[10,20,30],mkPrep=ms=>{for(const b of S.b)if(MFAC[b.k]&&b.r>0&&b.s>0){const m=b.mk=b.mk||[0,0,0,0];m[3]=Math.min(PREP[b.r-1],(m[3]||0)+Math.max(0,ms)/HOUR)}},mkN=b=>MFAC[b.k]&&b.r>0&&b.mk?b.mk[0]+b.mk[1]:0,
 SELL={wood:[10,12,15],leaf:[10,12,15],stone:[10,12,15],brick:[10,12,15],iron:[15,18,22],glass:[15,18,22],gold:[100,120,150]};
+/* jb の建物（畑・木こり小屋・れんが工場・町工場）は、いくつでも建てられる。ただし、仕事をさがしている人がいるときだけ。工事中の物には、そこで働く人数の分を先に取っておく */
+const jobFree=()=>Math.max(0,pop()-staff()-sum(S.b.filter(b=>B[b.k].jb&&b.site&&!b.r),b=>B[b.k].cap[0])),noJob=k=>!!B[k].jb&&jobFree()<1;
 const JOB={field:'農家',school:'学校',koumu:'工務店'};
 
 /* 問題の場所 */

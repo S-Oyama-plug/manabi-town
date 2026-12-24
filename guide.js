@@ -81,7 +81,7 @@ museum:{h:'化石や、昔の物を集める',p:'「博物館を見る」から�
 mayor:{h:'自分の部屋がある',p:'「部屋に入る」で、買った家具や壁紙を使って、自分の部屋をつくれる。「見た目を変える」で、家の形や色も変えられる。',t:['家具がふえたら、大きくしよう','ランクを上げると、部屋が広くなる。町長の家は、いたまないので、修理はいらない。'],u:['小さな部屋','部屋が、たて8ます・横8ますに広くなる','2階ができる']}
 };
 /* 建物 k の説明の紙をならべる */
-const fgL=k=>{if(k==='house')return GD.house.l();const g=FG[k],d=B[k],r=pan.b&&pan.b.k===k?pan.b.r:0,mx=(d.up||[]).length+1;return[{h:g.h,s:gB(k),p:g.p},{h:g.t[0],p:g.t[1]},
+const fgL=k=>{if(k==='house')return GD.house.l();const g=FG[k],d=B[k],r=pan.b&&pan.b.k===k?pan.b.r:0,mx=(d.up||[]).length+1;return[{h:g.h,s:gB(k),p:g.p},{h:g.t[0],p:g.t[1]},...(d.jb?[{h:'住人がふえると、いくつも建てられる',s:gRow(gIc(gB('house'),'住人がふえる'),gIc(gB(k),'もう1つ建てる')),p:'仕事をさがしている人がいれば、同じ建物を何回でも建てられる。1人もいないときは、先に家を建てて、住人をふやそう。'}]:[]),
  ...(mx>1?[{h:'ランクを上げると',s:`<div class="frk">${Array.from({length:mx},(_,i)=>`<div class="${r===i+1?'on':''}"><b>ランク${i+1}</b><span>${[g.u[i],d.cap&&d.cap[0]?`${d.cap[i]}人まで、ちょうどよく働ける`:''].filter(Boolean).join('。')}</span></div>`).join('')}</div>`,p:d.cap&&d.cap[0]?'ランクを上げるには、素材と、決められた人数の従業員がいる。':'ランクを上げるには、素材がいる。'}]:[]),
  ...(d.cap&&d.cap[0]?[{h:'働く人を決めよう',p:`住人が働くと、1人につき、1か月に${yen(EARN)}の売り上げと、${yen(PAY)}の給料が出る。売り上げがふえるのは「ちょうどよい」人数まで。もうけの5％が、税金として町に入る。`}]:[])]},gGet=k=>k.startsWith('b:')?{n:B[k.slice(2)].n,l:()=>fgL(k.slice(2))}:GD[k];
 /* 「使い方」のボタンで出す説明。建物を選んでいるときは、その建物の説明 */
@@ -106,7 +106,7 @@ $('gp').onclick=()=>{const k=gBtn();if(k)guide(k)};
 /* 町を見ているとき：起きたことを、初めてのときだけ説明する。つづけて出ないよう、間をあける */
 let gLast=0;setInterval(()=>{if(!S||document.hidden||full()||pan.k||put||gQuiet()||Date.now()-gLast<12000)return;const k=[['time',S.ph||S.clk],['rank',!$('rup').hidden],['dead',S.b.some(dead)],['old',fixL().length],['tax',!$('take').hidden&&income()>0&&pot()>=1]].find(([k,c])=>c&&!S.gd[k]);if(k){gLast=Date.now();guide(k[0])}},1500);
 /* つぎにやること：お願いの上に、いつも1つ出す。スマホでも見える */
-function nextDo(){const tb=t=>()=>{pan.tab=t;openPan('build')},n=rankNeed(),on=k=>S.b.some(b=>b.k===k),mk=(k,t)=>{const d=B[k],l=Object.entries(d.c).filter(([m,v])=>S.mats[m]<v).map(([m])=>M[m][0]);return l.length?[`問題をといて、${l.join('と')}を集めよう（${d.n}の素材）`,()=>openPan('go')]:[t,tb(d.g)]};if(S.intro<3)return null;
+function nextDo(){const tb=t=>()=>{pan.tab=t;openPan('build')},n=rankNeed(),on=k=>S.b.some(b=>b.k===k),mk=(k,t)=>{if(noJob(k))return mk('house','家を建てて、働く住人をふやそう');const d=B[k],l=Object.entries(d.c).filter(([m,v])=>S.mats[m]<v).map(([m])=>M[m][0]);return l.length?[`問題をといて、${l.join('と')}を集めよう（${d.n}の素材）`,()=>openPan('go')]:[t,tb(d.g)]};if(S.intro<3)return null;
  if(S.b.some(b=>dead(b)&&!b.site))return['寿命がきた家を、取りこわそう',tb('home')];if(!$('rup').hidden)return['町のランクを上げよう',rankUp];if(fixL().length)return['いたんだ建物を、修理しよう',tb('home')];
  {const b=S.b.find(b=>mkN(b)&&mkN(b)>=MCAP[b.r-1]);if(b)return[`${bname(b)}の素材がいっぱい。受け取ろう`,()=>{pan.b=b;openPan('info')}]}
  if(S.ex.some(e=>e.ok))return['調査隊が帰ってきた。見つけた物を見よう',()=>openCol(S.ex.find(e=>e.ok).k)];
