@@ -16,7 +16,7 @@ const B={
 house:{n:'木の家',n2:'二階建て',g:'home',rk:0,c:{wood:6,stone:4},t:30*MIN,live:[3,6],up:[[0,{wood:12,stone:8,brick:10},2*HOUR,1]],e:'住人が3人くらす'},
 field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
-florist:shopB('花屋','花の種を買える。品物は毎日かわる'),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
+florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','コインを貯金したり、投資したりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
 books:shopB('本屋','10問のうち8問以上に正解したときの金がふえる'),
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
