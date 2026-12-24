@@ -16,7 +16,7 @@ const B={
 house:{n:'木の家',n2:'二階建て',g:'home',rk:0,c:{wood:6,stone:4},t:30*MIN,live:[3,6],up:[[0,{wood:12,stone:8,brick:10},2*HOUR,1]],e:'住人が3人くらす'},
 field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
-florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','お金を貯金したり、投資したりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
+florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','お金を貯金したり、投資したり、借りたりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
 books:shopB('本屋','10問のうち8問以上に正解したときの金がふえる'),
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
@@ -76,6 +76,9 @@ const SEA_LIFE=[
 /* QPAY 問題1問の給料。何問といても同じ */
 /* 町の時間。CLEAR 1回で正解する割合。これをこえるとクリアで、朝→昼→夜→次の朝と進む。TDAY 町の1日の長さ（1か月は30日） */
 const CLEAR=.7,TDAY=3*DAY/30,PHN=['朝','昼','夜'];
+/* 建物のいたみ。AGE 1か月にいたむ割合（％）　WORTH 新しいときの値打ち（×ランク）。修理代は、いたんだ分。取り壊しは値打ちの半分
+ * OLD 残りがこの％以下になると、いたみ1・いたみ2。OLDS そのときの売り上げの割合 */
+const DECAY=5,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k].g==='big'?60000:20000))*Math.max(1,b.r),OLD=[50,20],OLDS=[1,.8,.5];
 const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
 const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[8,10,12],RARE_MAX=[3,4,5];
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
