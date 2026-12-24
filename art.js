@@ -2,8 +2,10 @@
 /* ---------- 立体の描画 ---------- */
 const P=(x,y,z=0)=>[(x-y)*32,(x+y)*16-z].map(v=>+v.toFixed(1)).join();
 const pg=(f,...p)=>`<polygon points="${p.join(' ')}" fill="${f}"/>`;
-const box=(x,y,z,w,d,h,[t,l,r])=>pg(l,P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h))+pg(r,P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h))+pg(t,P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h));
-const roof=(x,y,z,w,d,h,[l,r,b])=>pg(b,P(x,y,z),P(x+w,y,z),P(x+w,y+d/2,z+h),P(x,y+d/2,z+h))+pg(r,P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d/2,z+h))+pg(l,P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d/2,z+h),P(x,y+d/2,z+h));
+/* MIR：左右をひっくり返して描くとき 1。明るい面と暗い面を先に入れかえておき、ひっくり返したあとも、光がいつも左から当たるようにする */
+let MIR=0;const shd=(c,b,t)=>/^#[0-9a-f]{6}$/i.test(c)?mix(c,b,t):c,flip=f=>{MIR=1;try{return`<g transform="scale(-1,1)">${f()}</g>`}finally{MIR=0}};
+const box=(x,y,z,w,d,h,[t,l,r])=>MIR?box0(x,y,z,w,d,h,[t,r,l]):box0(x,y,z,w,d,h,[t,l,r]),box0=(x,y,z,w,d,h,[t,l,r])=>pg(l,P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h))+pg(r,P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h))+pg(t,P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h));
+const roof=(x,y,z,w,d,h,[l,r,b])=>MIR?roof0(x,y,z,w,d,h,[shd(l,'#1a1430',.18),shd(r,'#ffffff',.22),b]):roof0(x,y,z,w,d,h,[l,r,b]),roof0=(x,y,z,w,d,h,[l,r,b])=>pg(b,P(x,y,z),P(x+w,y,z),P(x+w,y+d/2,z+h),P(x,y+d/2,z+h))+pg(r,P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d/2,z+h))+pg(l,P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d/2,z+h),P(x,y+d/2,z+h));
 const fl=(y,a,b,z,h,f)=>pg(f,P(a,y,z),P(b,y,z),P(b,y,z+h),P(a,y,z+h)); // 左の面に貼る
 const fr=(x,a,b,z,h,f)=>pg(f,P(x,a,z),P(x,b,z),P(x,b,z+h),P(x,a,z+h)); // 右の面に貼る
 const el=(x,y,z,rx,ry,f)=>{const[a,b]=P(x,y,z).split(',');return`<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" fill="${f}"/>`};

@@ -12,6 +12,8 @@ const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-
 const RD={cyl:(z,h,r,c,a=0,b=16)=>`<path d="M${a-r} ${b-z}v${-h}h${2*r}v${h}a${r} ${r/2} 0 0 1 ${-2*r} 0z" fill="${c}"/><path d="M${a+r*.25} ${b-z-h}h${r*.75}v${h}q0 ${r*.35} ${-r*.75} ${r*.48}z" fill="${mix(c,'#1a1430',.16)}"/><ellipse cx="${a}" cy="${b-z-h}" rx="${r}" ry="${r/2}" fill="${mix(c,'#ffffff',.28)}"/>`,
 cone:(z,r,h,c,a=0,b=16)=>`<path d="M${a-r} ${b-z}L${a} ${b-z-h}L${a+r} ${b-z}a${r} ${r/2} 0 0 1 ${-2*r} 0z" fill="${c}"/><path d="M${a} ${b-z-h}L${a+r} ${b-z}q0 ${r*.4} ${-r*.8} ${r*.49}z" fill="${mix(c,'#1a1430',.2)}"/>`,
 dome:(z,r,h,c,a=0,b=16)=>`<path d="M${a-r} ${b-z}C${a-r} ${b-z-h*1.33} ${a+r} ${b-z-h*1.33} ${a+r} ${b-z}a${r} ${r/2} 0 0 1 ${-2*r} 0z" fill="${c}"/><path d="M${a+r*.1} ${b-z-h}C${a+r*.75} ${b-z-h*.95} ${a+r} ${b-z-h*.5} ${a+r} ${b-z}q0 ${r*.38} ${-r*.7} ${r*.48}Q${a+r*.75} ${b-z-h*.6} ${a+r*.1} ${b-z-h}z" fill="${mix(c,'#1a1430',.15)}"/><ellipse cx="${a-r*.42}" cy="${b-z-h*.62}" rx="${r*.17}" ry="${h*.12}" fill="#fff8"/>`};
+/* 丸い物は、かげの側が変わらないように、その場でもう一度ひっくり返す */
+for(const k in RD){const f=RD[k],n={cyl:4,cone:4,dome:4}[k];RD[k]=(...q)=>MIR?`<g transform="translate(${2*(q[n]||0)},0) scale(-1,1)">${f(...q)}</g>`:f(...q)}
 /* 形ごとのもとの色。町長の家の三角屋根だけ、青緑の屋根 */
 const hCol=(f,lv,fg)=>fg&&f==='san'?['#2f9e8f','#fff6e2','#2d5c74']:lv>1&&HFORM[f].c2||HFORM[f].c;
 function houseSvg(v,lv,flag){v=v||V0;const F=HFORM[v.f],C=hCol(v.f,lv,flag),col=(i,d)=>i<0?d:HCOL[i][1],R=col(v.r,C[0]),W=col(v.w,C[1]),DR=col(v.d,C[2]),H=lv>1?42:24,two=lv>1,Rt=tri(R),Wt=tri(W),gl=['#8ad3f2','#5fb4da'],{cyl,cone,dome}=RD;
