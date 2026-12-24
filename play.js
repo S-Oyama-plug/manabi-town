@@ -15,4 +15,6 @@ const PLAY=(()=>{const K='manabi-town-play',IDLE=3e4;let last=Date.now(),inp=Dat
  function step(){const n=Date.now(),dt=n-last;last=n;if(key()!==day){save();day=key()}if(!document.hidden&&n-inp<IDLE&&dt>0)add+=Math.min(dt,3000);if(n-saved>1e4&&add)save();draw()}
  for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>{inp=Date.now()},{capture:true,passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){step();save()}else last=Date.now()});addEventListener('pagehide',save);
- setInterval(step,1000);draw()})();
+ setInterval(step,1000);draw();
+ /* 端末をうつすときに使う。data：いままでの分、load：受けとった分に入れかえる（日付と時間の形だけを通す） */
+ return{data:()=>{save();return{...mem}},load:o=>{add=0;const n={};if(o&&typeof o==='object')for(const k in o)if(/^\d{4}-\d\d-\d\d$/.test(k)&&num(o[k]))n[k]=Math.min(864e5,num(o[k]));mem=n;try{localStorage.setItem(K,JSON.stringify(n))}catch{}draw()}}})();
