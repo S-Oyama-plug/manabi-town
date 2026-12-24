@@ -2,7 +2,7 @@
 const HOUR=36e5,DAY=24*HOUR,MIN=6e4;
 Object.assign(M,{glass:['ガラス','<path d="M4 5l13-2v16L4 21z" fill="#a5e1f5" stroke="#4aa8cf" stroke-width="1.500"/><path d="M7 15l6-9M10 17l5-7" stroke="#fff" stroke-width="1.800"/>'],
 gold:['金','<path d="M6 8h12l4 10H2z" fill="#d99a1a"/><path d="M6 8h12l1.500 4H4.500z" fill="#ffe07a"/>'],
-coin:['コイン','<circle cx="12" cy="12" r="10" fill="#d99a1a"/><circle cx="12" cy="11" r="9" fill="#ffd23e"/><path d="M12 6l1.700 3.300 3.600.500-2.600 2.500.600 3.600-3.300-1.700-3.300 1.700.600-3.600L6.700 9.800l3.600-.500z" fill="#d99a1a"/>']});
+coin:['お金','<circle cx="12" cy="12" r="10" fill="#d99a1a"/><circle cx="12" cy="11" r="9" fill="#ffd23e"/><path d="M12 6l1.700 3.300 3.600.500-2.600 2.500.600 3.600-3.300-1.700-3.300 1.700.600-3.600L6.700 9.800l3.600-.500z" fill="#d99a1a"/>']});
 const MK=['wood','leaf','stone','brick','iron','glass','gold'];
 
 /* 町のランク。最初の版は「町」まで */
@@ -16,7 +16,7 @@ const B={
 house:{n:'木の家',n2:'二階建て',g:'home',rk:0,c:{wood:6,stone:4},t:30*MIN,live:[3,6],up:[[0,{wood:12,stone:8,brick:10},2*HOUR,1]],e:'住人が3人くらす'},
 field:{n:'畑',g:'work',rk:0,c:{wood:4,leaf:6},t:30*MIN,cap:[2,4,7],up:[[3,{wood:8,leaf:12},HOUR],[6,{wood:16,leaf:24},2*HOUR]],who:'農家',e:'店の売り上げがふえる'},
 bakery:shopB('パン屋','ランクが上がると、近くの家に住める人がふえる'),
-florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','コインを貯金したり、投資したりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
+florist:shopB('花屋','花の種を買える。品物は毎日かわる'),bank:shopB('銀行','お金を貯金したり、投資したりできる',{one:1}),kazari:shopB('飾り屋','柵や噴水など、とくべつな飾りをつくれるようになる'),
 grocery:shopB('八百屋','畑のやさいを売って、売り上げがふえる'),
 books:shopB('本屋','10問のうち8問以上に正解したときの金がふえる'),
 tailor:shopB('服屋','服を買える。品物は毎日かわる',{one:1,rk:0,c:{wood:10,leaf:5,stone:5},t:30*MIN}),
@@ -52,7 +52,7 @@ mine:{n:'鉱山',d:'計算',m:['iron','glass'],bg:'#4a5a78'},cave:{n:'ふしぎ�
 const DAY_CAP=100; // 1日この数まではふつうの量、その後は1問1個
 
 /* 水族館 */
-const SPOT=[['近くの川と池',50],['浜辺',100],['日本の海',150],['広い海',300],['なぞの海',500]];
+const SPOT=[['近くの川と池',3000],['浜辺',6000],['日本の海',12000],['広い海',25000],['なぞの海',50000]];
 const SEA_LIFE=[
 ['medaka','メダカ',0,'体の長さは3〜4cm。たまごは水草に産みつけられ、水温25℃くらいで10日ほどたつとかえる。'],
 ['kingyo','キンギョ',0,'フナの仲間を、人が長い年月をかけて育てて生まれた魚。色や形のちがう品種がたくさんある。'],
@@ -71,7 +71,10 @@ const SEA_LIFE=[
 ['jin','ジンベエザメ',4,'世界でいちばん大きな魚。大きな口で、小さなプランクトンなどを水ごとすいこんで食べる。']];
 
 /* レアリティ1〜5の値段と、棚に出る割合 */
-const PRICE=[0,20,50,120,300,600],WEIGHT=[0,45,30,15,8,2],REFRESH=[50,100,200],STOCK=[8,10,12],RARE_MAX=[3,4,5];
+/* お金。現実の1日が町の1か月。住人1人の月収2万円をもとに、全部の値段を決める
+ * PAY 月収　EARN 1人が1か月に売り上げるお金　TAXR 店などのもうけから町に入る税金　PRICE 服、FPRICE 家具、SPRICE 花の種（めずらしさの順） */
+const PAY=20000,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
+const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[8,10,12],RARE_MAX=[3,4,5];
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
 const SLOT=[['top','トップス'],['bottom','ボトムス'],['outer','アウター'],['shoe','靴'],['hat','帽子'],['acc','アクセサリ'],['bag','バッグ'],['hair','髪型'],['hold','持ち物']];
 const WEAR=[
@@ -105,7 +108,7 @@ const FID=Object.fromEntries(FURN.map(f=>[f.id,f]));
 /* 1つの店で買える数。レアリティ:[数, d 1日 / w 1週間（月曜から）]。tk は名前変更チケット */
 const LIMIT={1:[3,'d'],2:[2,'d'],3:[1,'d'],4:[1,'w'],5:[1,'w'],tk:[1,'d'],mt:[1,'w']};
 /* 町の名前を変えるチケット。家具屋にいつでもならぶ */
-const TICKET={id:'tk',z:'tk',n:'名前変更チケット',p:100},FACET={id:'mt',z:'tk',n:'見た目変更チケット',p:500};
+const TICKET={id:'tk',z:'tk',n:'名前変更チケット',p:10000},FACET={id:'mt',z:'tk',n:'見た目変更チケット',p:50000};
 /* 町長の家のランクごとの部屋の広さ。ランク3で2階ができる */
 const ROOM_SIZE=[6,6,8,8];
 const W3=['#d99a5b','#c98848','#a86c34'],pilla=(x,y,z)=>pg('#fff',P(x,y,z),P(x+.6,y,z),P(x+.6,y+.3,z),P(x,y+.3,z));
