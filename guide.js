@@ -38,7 +38,8 @@ florist:{n:'花屋',l:()=>[
  {h:'咲いた花は、図鑑にのる',p:'同じ花の花びんを、部屋にかざれるようになる。全部で57種類の花を、集めてみよう。'}]},
 me:{n:'自分',l:()=>[{h:'着がえを楽しもう',s:face(S.me,110),p:'持っている服や髪型は、いつでも変えられる。気に入った組み合わせは「残す」で3つまで取っておける。顔や体を変えるには、服屋で売っている見た目変更チケットがいる。'}]},
 room:{n:'自分の部屋',l:()=>[{h:'自分の部屋をつくろう',s:gRow(gIc(fPic(FID.bed,64),'選ぶ'),gIc(fPic(FID.bed,64,1),'回す'),gIc(gB('mayor'),'置く')),p:'下の家具を選んで、置く場所をタップする。置いた家具は、タップすると動かしたり回したりできる。壁紙や床も変えられる。★は、部屋のまとまりを表している。'}]},
-aqua:{n:'水族館',l:()=>[{h:'調査隊を出して、生き物を集めよう',s:gRow(gIc(seaPic('medaka',0,60),'川'),gIc(seaPic('madai',0,60),'海'),gIc(seaPic('jin',0,60),'なぞの海')).replaceAll('→',''),p:'行き先ごとに、見つかる生き物がちがう。見つけた生き物をタップすると、くらし方の説明が読める。種類がふえると、水族館の売り上げもふえる。'}]},
+aqua:{n:'水族館',l:()=>[{h:'調査隊を出して、生き物を集めよう',s:gRow(gIc(seaPic('medaka',0,60),'川'),gIc(seaPic('madai',0,60),'海'),gIc(seaPic('jin',0,60),'なぞの海')).replaceAll('→',''),p:`行き先ごとに、見つかる生き物と、かかる時間がちがう。問題に1問正解すると、調査が${EXQ}分早まる。種類がふえると、水族館の売り上げもふえる。`}]},
+mus:{n:'博物館',l:()=>[{h:'化石や、昔の物を集めよう',s:gRow(gIc(musPic('ammo',0,60),'化石'),gIc(musPic('suisho',0,60),'鉱物'),gIc(musPic('haniwa',0,60),'昔の物')).replaceAll('→',''),p:`水族館と同じように、調査隊を出して集める。問題に1問正解すると、調査が${EXQ}分早まる。見つけた物をタップすると、説明が読める。`}]},
 look:{n:'家の見た目',l:()=>[{h:'家の形と色を選ぼう',s:gRow(gIc(gB('house'),'形'),gIc(gB('mayor'),'色')).replace('→',''),p:'屋根、壁、ドアの色やもようは、何回変えても無料。シリーズの形は、設計図を1回買うと、どの家にも使える。'}]},
 bk_sv:{n:'貯金',l:()=>[
  {h:'銀行は、お金をあずける所',s:gRow(gIc(icon('coin',44),'あずける'),gIc(gB('bank'),'銀行'),gIc(icon('coin',52),'利息がつく')),p:'あずけたお金には「利息」がついて、少しずつふえる。1年でふえる割合を「利率」という。この銀行の利率は、年0.5％。',r:'銀行は、あずかったお金を会社や家を買う人に貸している。貸した相手から受け取る利子の一部が、利息になる。'},
@@ -57,7 +58,7 @@ dead:{n:'家の寿命',l:()=>[{h:'家に、寿命がきた',s:`<span class="gold
 function site3(){return`<svg viewBox="-40 -50 80 86" width="64" height="64" aria-hidden="true">${site(2,1,26)(0,0)}</svg>`}
 /* いま開いている画面の説明の番号 */
 function gCtx(){if(full()){const c=$('full').className;if(c==='quiz'){const z=Z&&Z.l[Z.i];return z&&z.t==='w'&&!Z.done&&!Z.first?'write':''}
-  if(c==='shop')return $('full').querySelector('.fw')?'florist':SH&&SH.k||'';if(c==='bank')return BT==='tm'&&bkR()<2?'':'bk_'+BT;return{me:'me',room:'room',aq:'aqua',house:'look',hana:'florist'}[c]||''}
+  if(c==='shop')return $('full').querySelector('.fw')?'florist':SH&&SH.k||'';if(c==='bank')return BT==='tm'&&bkR()<2?'':'bk_'+BT;return{me:'me',room:'room',aq:bs('aquarium').length?'aqua':'',mus:bs('museum').length?'mus':'',house:'look',hana:'florist'}[c]||''}
  if(pan.k==='build')return pan.tab==='deco'?'kazari':'build';if(pan.k==='info'){const b=pan.b;return!b||b.r<1?'':b.k==='house'?'house':B[b.k].cap&&B[b.k].cap[0]?'work':''}
  return{go:'go',people:'people'}[pan.k]||''}
 const gQuiet=()=>S.gd.off||S.intro<3||!$('modal').hidden;
@@ -76,9 +77,10 @@ let gLast=0;setInterval(()=>{if(!S||document.hidden||full()||pan.k||put||gQuiet(
 /* つぎにやること：お願いの上に、いつも1つ出す。スマホでも見える */
 function nextDo(){const tb=t=>()=>{pan.tab=t;openPan('build')},n=rankNeed(),on=k=>S.b.some(b=>b.k===k),mk=(k,t)=>{const d=B[k],l=Object.entries(d.c).filter(([m,v])=>S.mats[m]<v).map(([m])=>M[m][0]);return l.length?[`問題をといて、${l.join('と')}を集めよう（${d.n}の素材）`,()=>openPan('go')]:[t,tb(d.g)]};if(S.intro<3)return null;
  if(S.b.some(b=>dead(b)&&!b.site))return['寿命がきた家を、取りこわそう',tb('home')];if(!$('rup').hidden)return['町のランクを上げよう',rankUp];if(fixL().length)return['いたんだ建物を、修理しよう',tb('home')];
+ if(S.ex.some(e=>e.ok))return['調査隊が帰ってきた。見つけた物を見よう',()=>openCol(S.ex.find(e=>e.ok).k)];
  if(!on('field'))return mk('field','畑を建てて、仕事をつくろう');if(!on('tailor'))return mk('tailor','服屋を建てて、服を買おう');
  if(n&&!n.r.soon){const p=n.l[0],o=n.l.slice(1).find(x=>!x[1]);if(!p[1]&&pop()-staff()<2)return mk('house',`家を建てて、住人を${n.r.pop}人にしよう`);if(o){const k=Object.keys(B).find(k=>B[k].n===o[0]);return k?mk(k,`${o[0]}を建てよう（${o[2]}）`):[`${o[0]}を建てよう（${o[2]}）`,tb('work')]}if(!p[1])return mk('house',`家を建てて、住人を${n.r.pop}人にしよう`)}
- if(S.rank&&!on('bank'))return mk('bank','銀行を建てて、貯金を始めよう');if(S.rank&&!on('florist'))return mk('florist','花屋を建てて、花を育てよう');if(S.rank>1&&!on('aquarium'))return mk('aquarium','水族館を建てて、生き物を集めよう');
+ if(S.rank&&!on('bank'))return mk('bank','銀行を建てて、貯金を始めよう');if(S.rank&&!on('florist'))return mk('florist','花屋を建てて、花を育てよう');if(S.rank>1&&!on('aquarium'))return mk('aquarium','水族館を建てて、生き物を集めよう');if(S.rank>1&&!on('museum'))return mk('museum','博物館を建てて、化石を集めよう');
  return['問題をクリアして、町の時間を進めよう',()=>openPan('go')]}
 {const e=document.createElement('button');e.id='nxd';e.hidden=true;let go=null,tx='';e.onclick=()=>go&&go();$('side').prepend(e);
 hud=(f=>function(){f();const d=nextDo();e.hidden=!d;if(!d)return;go=d[1];if(tx!==d[0]){tx=d[0];e.innerHTML=`<small>つぎにやること</small>${tx}`}})(hud)}

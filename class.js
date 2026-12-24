@@ -7,7 +7,7 @@ function classTown(){const s=fresh(),D=(7*12+3)*MLEN,now=Date.now(),use=new Set(
  let id=1;const put=(k,x,y,r=1,o={})=>{for(let i=0;i<B[k].s;i++)for(let j=0;j<B[k].s;j++)use.add(x+i+','+(y+j));s.b.push({id:id++,k,x,y,r,s:0,...o})};
  const HF=['san','yose','futago','naname','taira','dome','maru','tou','hoso','mori','neko','nordic','classic','umi','wafu','okashi'];
  /* 建物 [種類, x, y, ランク, 新しくしてからの月数]。月数が大きいほど、いたんでいる */
- for(const[k,x,y,r,m]of[['mayor',6,4,3,0],['bakery',2,5,1,3],['tailor',4,5,1,2],['furni',10,5,1,1],['bank',12,5,3,2],['florist',14,5,1,4],['grocery',2,7,1,9],['koumu',10,7,1,3],['library',12,7,1,2],['kazari',4,7,2,6],['field',0,10,2,2],['field',1,10,2,2],['field',2,10,1,5],['park',6,10,1,0],['hospital',14,8,1,2],['aquarium',15,15,1,1]])put(k,x,y,r,{a:D-m*MLEN});
+ for(const[k,x,y,r,m]of[['mayor',6,4,3,0],['bakery',2,5,1,3],['tailor',4,5,1,2],['furni',10,5,1,1],['bank',12,5,3,2],['florist',14,5,1,4],['grocery',2,7,1,9],['koumu',10,7,1,3],['library',12,7,1,2],['kazari',4,7,2,6],['field',0,10,2,2],['field',1,10,2,2],['field',2,10,1,5],['park',6,10,1,0],['hospital',14,8,1,2],['aquarium',15,15,1,1],['museum',10,14,1,2]])put(k,x,y,r,{a:D-m*MLEN});
  /* 家 [x, y, ランク, 建ててからの年, 修理してからの月数] */
  [[0,5,2,7,30],[1,5,2,6,20],[3,5,1,6,8],[5,5,1,5,60],[11,5,2,5,12],[13,5,1,4,20],[15,5,1,4,6],[16,5,1,2,10],[1,7,1,5,24],[3,7,2,4,10],[5,7,1,3,18],[11,7,1,3,12],[13,7,1,2,16],[1,2,1,1,6],[3,2,1,1,4],[12,2,1,1,9],[14,2,1,2,12]].forEach(([x,y,r,yr,m],i)=>put('house',x,y,r,{a:D-Math.min(m,yr*12)*MLEN,bt:D-yr*12*MLEN,v:{f:HF[i%HF.length],r:-1,w:-1,d:-1,p:0,t:0}}));
  /* 学校は工事中。町の15日で完成する */
@@ -17,7 +17,7 @@ function classTown(){const s=fresh(),D=(7*12+3)*MLEN,now=Date.now(),use=new Set(
  [['himawari',0],['cosmos',1],['pansy',2],['bara',0],['lavender',0],['yuri',1],['dahlia',2],['suisen',0]].forEach(([f,c],i)=>put('flw',[9,10,11,12,13,1,2,4][i],[12,12,12,12,12,14,14,14][i],1,{f,c,g:i===5?8:FLID[f].need}));
  /* 集めた物は、どれも7割 */
  const s7=l=>l.filter((_,i)=>i%10<7);s.own=[...new Set([...s.own,...s7(WEAR.filter(w=>w.r)).map(w=>w.id),...['classic','neko','mori'].flatMap(k=>setW(k).map(w=>w.id))])];
- s.fown=[...new Set([...s.fown,...s7(Object.values(FID).filter(f=>f.r)).map(f=>f.id),...['nordic','neko'].flatMap(k=>setF(k).map(f=>f.id))])];s.plan=Object.keys(HFORM).filter(k=>HFORM[k].s&&HF.includes(k)||['yuki','hoshi','street','modern','yume'].includes(k));s.fl=s7(FLALL);s.aqua=SEA_LIFE.slice(0,10).map(x=>x[0]);
+ s.fown=[...new Set([...s.fown,...s7(Object.values(FID).filter(f=>f.r)).map(f=>f.id),...['nordic','neko'].flatMap(k=>setF(k).map(f=>f.id))])];s.plan=Object.keys(HFORM).filter(k=>HFORM[k].s&&HF.includes(k)||['yuki','hoshi','street','modern','yume'].includes(k));s.fl=s7(FLALL);s.aqua=SEA_LIFE.slice(0,10).map(x=>x[0]);s.mus=MUS_LIFE.filter((_,i)=>i<12||i>17).map(x=>x[0]);s.ex=[{k:'mus',id:'inseki',ms:EXT[3],end:now+EXT[3]}];
  s.sets={};for(const k of['mori','umi','neko','classic'])s.sets[k+'W']=1;for(const k of['neko','nordic'])s.sets[k+'R']=1;
  s.me={...s.me,fit:'',outer:'',top:'classic',bottom:'classic',shoe:'classic',hat:'classic',bag:'classic'};
  s.room=sample('nordic');s.room2=sample('neko');for(const k of MK)s.mats[k]=k==='gold'?30:250;s.coin=150000;s.coinT=now;s.seed=[{f:'bara',c:1,g:0},{f:'cosmos',c:0,g:0}];
@@ -34,7 +34,7 @@ function leaveClass(){if(!CLS)return;saveNow();clearTimeout(saveT);CLS=0;KEY=KEY
 /* n 日進める。町の1日ずつ、税金・工事・いたみ・銀行を進める。税金は月が変わるたびに自動で受けとる */
 function classGo(n){n=Math.floor(n);if(!CLS||!(n>0))return;n=Math.min(1800,n);CU.push(JSON.stringify(S));CU=CU.slice(-10);
  const tot=()=>S.bk.sv+sum(KABU,k=>valF(k[0],bkNow())),a={b:tot(),c:S.coin,o:fixL().length,d:S.b.filter(dead).length,s:sites().length};let tax=0;
- for(let i=0;i<n;i++){const m=tCal().m;S.clk++;S.coinT-=TDAY;for(const b of sites())b.site.end-=TDAY;for(const b of sites())if(b.site.end<=Date.now())classDone(b);
+ for(let i=0;i<n;i++){const m=tCal().m;S.clk++;S.coinT-=TDAY;for(const b of sites())b.site.end-=TDAY;for(const e of S.ex)e.end-=TDAY;for(const b of sites())if(b.site.end<=Date.now())classDone(b);
   if(tCal().m!==m){const v=Math.trunc(income());tax+=v;S.coin=Math.max(0,S.coin+v);S.coinT=Date.now()}bankRun()}
  S.a5=0;const o=fixL().length,d=S.b.filter(dead).length,df=v=>(v<0?'－':'＋')+yen(Math.abs(Math.round(v)));
  CM=[`${n}日進めた`,tax&&`税金 ${df(tax)}`,`銀行 ${df(tot()-a.b)}`,sites().length<a.s&&`工事が${a.s-sites().length}つ完成`,o>a.o&&`いたんだ建物 ${a.o}→${o}`,d>a.d&&`寿命の家 ${a.d}→${d}`].filter(x=>x).join('、');

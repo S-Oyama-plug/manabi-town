@@ -28,6 +28,7 @@ fire:{n:'消防署',g:'big',rk:2,c:{brick:60,iron:40},t:12*HOUR,cap:[6,10,15],up
 hospital:{n:'病院',g:'big',rk:2,s:2,c:{brick:70,iron:40,glass:40},t:12*HOUR,cap:[10,16,24],up:BIG_UP,e:'近くの家に住める人が1人ふえる'},
 school:{n:'学校',g:'big',rk:2,s:2,c:{wood:60,brick:80,stone:40,glass:20},t:3*DAY,cap:[10,16,24],up:BIG_UP,one:1,e:'1日5問、素材が1個多い問題が出る'},
 aquarium:{n:'水族館',g:'big',rk:2,s:2,c:{stone:60,iron:50,glass:90},t:3*DAY,cap:[10,16,24],up:BIG_UP,one:1,who:'水族館',e:'海や川の生き物を集められる'},
+museum:{n:'博物館',g:'big',rk:2,s:2,c:{wood:40,stone:80,brick:50,glass:40},t:3*DAY,cap:[10,16,24],up:BIG_UP,one:1,who:'博物館',e:'化石や昔の物を集められる'},
 mayor:{n:'町長の家',g:'none',e:'自分の部屋がある。家のランクが上がると、部屋が広くなり、ランク3で2階ができる',up:[[0,{wood:12,stone:10,brick:8},2*HOUR],[0,{wood:30,brick:30,iron:10,glass:15},8*HOUR]]},
 path:{n:'石だたみ',g:'deco',rk:0,c:{stone:2},q:3},tree:{n:'りんごの木',g:'deco',rk:0,c:{leaf:2,wood:1}},flower:{n:'花だん',g:'deco',rk:0,c:{leaf:2,wood:1}},bench:{n:'ベンチ',g:'deco',rk:0,c:{wood:3}},pond:{n:'池',g:'deco',rk:0,c:{stone:4,leaf:1}},lamp:{n:'街灯',g:'deco',rk:0,c:{iron:2,stone:1}},
 fence:{n:'柵',g:'deco',rk:1,fl:1,c:{wood:2},q:2},flag:{n:'旗',g:'deco',rk:1,fl:1,c:{wood:2,leaf:3}},fountain:{n:'噴水',g:'deco',rk:1,fl:1,c:{stone:12,glass:4}},clock:{n:'時計台',g:'deco',rk:1,fl:2,c:{stone:15,iron:10,brick:10}},
@@ -52,6 +53,8 @@ mine:{n:'鉱山',d:'計算',m:['iron','glass'],bg:'#4a5a78'},cave:{n:'ふしぎ�
 const DAY_CAP=100; // 1日この数まではふつうの量、その後は1問1個
 
 /* 水族館 */
+/* 調査隊。行き先ごとの、かかる時間（EXT）と、1問正解で早まる分（EXQ）。水族館と博物館から、1隊ずつ出せる */
+const EXT=[HOUR,2*HOUR,4*HOUR,8*HOUR,12*HOUR],EXQ=10,MSPOT=[['近くのがけ',3000],['鉱山のあと',6000],['古い村のあと',12000],['火山と砂ばく',25000],['大昔の谷',50000]];
 const SPOT=[['近くの川と池',3000],['浜辺',6000],['日本の海',12000],['広い海',25000],['なぞの海',50000]];
 const SEA_LIFE=[
 ['medaka','メダカ',0,'体の長さは3〜4cm。たまごは水草に産みつけられ、水温25℃くらいで10日ほどたつとかえる。'],
@@ -83,7 +86,7 @@ const LIFE=30,DECAY=5,WORTH=b=>({house:10000,field:5000,park:5000}[b.k]||(B[b.k]
 /* 遊んでいない日が続いたとき：REST 日で建物のいたみが止まり、GONE 日で借金がなくなる（現実の日数） */
 const REST=7,GONE=30;
 const MDAY=3,PAY=20000,QPAY=20,EARN=40000,BONUS=10000,TAXR=.05,START=5000,FPRICE=[0,2000,5000,15000,40000,100000],SPRICE=[0,200,500,1500,5000],yen=v=>Math.trunc(v).toLocaleString('ja-JP')+'円';
-const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[8,10,12],RARE_MAX=[3,4,5];
+const PRICE=[0,1000,3000,8000,20000,50000],WEIGHT=[0,45,30,15,8,2],REFRESH=[1000,3000,5000],STOCK=[10,12,14],RARE_MAX=[3,4,5],WEEKN=1;
 /* 服：[場所, レアリティ, 名前, 絵]。fit は「全身」 */
 const SLOT=[['top','トップス'],['bottom','ボトムス'],['outer','アウター'],['shoe','靴'],['hat','帽子'],['acc','アクセサリ'],['bag','バッグ'],['hair','髪型'],['hold','持ち物']];
 const WEAR=[
